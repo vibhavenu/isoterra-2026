@@ -180,7 +180,7 @@ async function loadSuit() {
   SUIT = await api(`/api/area/${A.id}/suitability`);
   $("#catalog").innerHTML = Object.entries(SUIT.catalog).map(([k, c]) => `<div class="icard" data-k="${k}">
     <input type="checkbox" checked><i class="sw" style="background:${c.color}"></i>
-    <div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div>
+    <div><div class="nm">${c.name}</div>
       <div class="cap">${SUIT.totals[k].cells ? `fits ${unitFmt(SUIT.totals[k].units, c.unit)} · ${fmt(SUIT.totals[k].cells, 0)} blocks` : "no suitable space here"}</div></div>
     <div class="cost">₹<input type="number" min="1" ${c.basis === "govt" ? `max="${c.cost}"` : ""} value="${c.cost}">/${c.unit === "trees" ? "tree" : "m²"}
       <a class="rate ${c.basis}" href="${c.url}" target="_blank" title="${c.src}">${c.basis === "govt" ? "govt rate" : "market est."}</a></div>
