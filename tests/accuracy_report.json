@@ -59,7 +59,7 @@
     "big_grade": "E -> C",
     "fix_cost_share": 0.005
    },
-   "seconds": 9.8
+   "seconds": 22.3
   },
   "a_12p862_77p439": {
    "name": "Kaniminike South \u00b7 Bengaluru",
@@ -120,7 +120,7 @@
     "big_grade": "E -> C",
     "fix_cost_share": 0.005
    },
-   "seconds": 8.4
+   "seconds": 20.2
   },
   "a_12p878_77p447": {
    "name": "Kaniminike North \u00b7 Bengaluru",
@@ -181,7 +181,56 @@
     "big_grade": "E -> C",
     "fix_cost_share": 0.005
    },
-   "seconds": 9.1
+   "seconds": 22.9
+  },
+  "a_12p905_77p625": {
+   "name": "Bommanahalli \u00b7 Bengaluru",
+   "day_mae": 0.64,
+   "day_r2": 0.94,
+   "night_mae": 0.33,
+   "night_r2": 0.94,
+   "naive_day_mae": 1.2,
+   "physics": {
+    "more trees": {
+     "mean_dT": -0.34,
+     "right_direction": 1.0
+    },
+    "brighter roofs": {
+     "mean_dT": -0.3,
+     "right_direction": 1.0
+    },
+    "more paving": {
+     "mean_dT": 0.01,
+     "right_direction": 1.0
+    },
+    "trees replaced by buildings": {
+     "mean_dT": 0.88,
+     "right_direction": 1.0
+    },
+    "buildings on bare ground (info only)": {
+     "mean_dT": 0.27,
+     "right_direction": 1.0
+    }
+   },
+   "planner": {
+    "advantage_vs_best_simple": 1.33,
+    "best_simple": "Trees only",
+    "blocks_used_50L": 46,
+    "spent_50L": 4980200,
+    "cooling_by_budget_25L_50L_1Cr": [
+     2199,
+     4104,
+     7510
+    ]
+   },
+   "prevent": {
+    "cell": 779,
+    "small_heat": 76,
+    "big_heat": 2817,
+    "big_grade": "E -> C",
+    "fix_cost_share": 0.005
+   },
+   "seconds": 23.5
   },
   "a_12p918_77p484": {
    "name": "Kengeri \u00b7 Bengaluru",
@@ -204,7 +253,7 @@
    },
    "physics": {
     "more trees": {
-     "mean_dT": -0.54,
+     "mean_dT": -0.58,
      "right_direction": 1.0
     },
     "brighter roofs": {
@@ -212,15 +261,15 @@
      "right_direction": 1.0
     },
     "more paving": {
-     "mean_dT": 0.02,
+     "mean_dT": 0.03,
      "right_direction": 1.0
     },
     "trees replaced by buildings": {
-     "mean_dT": 0.93,
+     "mean_dT": 0.96,
      "right_direction": 1.0
     },
     "buildings on bare ground (info only)": {
-     "mean_dT": 0.16,
+     "mean_dT": 0.17,
      "right_direction": 1.0
     }
    },
@@ -236,13 +285,13 @@
     ]
    },
    "prevent": {
-    "cell": 813,
-    "small_heat": 660,
-    "big_heat": 3116,
+    "cell": 1180,
+    "small_heat": 763,
+    "big_heat": 4397,
     "big_grade": "E -> C",
     "fix_cost_share": 0.005
    },
-   "seconds": 10.1
+   "seconds": 23.5
   },
   "a_12p932_77p578": {
    "name": "Jayanagar \u00b7 Bengaluru",
@@ -266,22 +315,22 @@
    "physics": {
     "more trees": {
      "mean_dT": -0.27,
-     "right_direction": 0.997
+     "right_direction": 0.993
     },
     "brighter roofs": {
      "mean_dT": -0.3,
      "right_direction": 1.0
     },
     "more paving": {
-     "mean_dT": 0.02,
+     "mean_dT": 0.03,
      "right_direction": 1.0
     },
     "trees replaced by buildings": {
-     "mean_dT": 0.54,
+     "mean_dT": 0.55,
      "right_direction": 1.0
     },
     "buildings on bare ground (info only)": {
-     "mean_dT": 0.11,
+     "mean_dT": 0.12,
      "right_direction": 1.0
     }
    },
@@ -297,13 +346,13 @@
     ]
    },
    "prevent": {
-    "cell": 1171,
-    "small_heat": 345,
-    "big_heat": 4104,
-    "big_grade": "E -> C",
+    "cell": 3379,
+    "small_heat": 847,
+    "big_heat": 7385,
+    "big_grade": "E -> D",
     "fix_cost_share": 0.005
    },
-   "seconds": 9.9
+   "seconds": 22.0
   },
   "a_12p943_77p575": {
    "name": "Basavanagudi \u00b7 Bengaluru",
@@ -326,7 +375,7 @@
    },
    "physics": {
     "more trees": {
-     "mean_dT": -0.31,
+     "mean_dT": -0.3,
      "right_direction": 0.977
     },
     "brighter roofs": {
@@ -338,11 +387,11 @@
      "right_direction": 1.0
     },
     "trees replaced by buildings": {
-     "mean_dT": 0.53,
+     "mean_dT": 0.54,
      "right_direction": 1.0
     },
     "buildings on bare ground (info only)": {
-     "mean_dT": 0.17,
+     "mean_dT": 0.16,
      "right_direction": 1.0
     }
    },
@@ -358,13 +407,13 @@
     ]
    },
    "prevent": {
-    "cell": 3382,
-    "small_heat": 293,
-    "big_heat": 1119,
+    "cell": 3280,
+    "small_heat": 1050,
+    "big_heat": 10502,
     "big_grade": "E -> D",
     "fix_cost_share": 0.005
    },
-   "seconds": 9.7
+   "seconds": 22.3
   },
   "a_12p952_77p585": {
    "name": "Lalbagh \u00b7 Bengaluru",
@@ -387,7 +436,7 @@
    },
    "physics": {
     "more trees": {
-     "mean_dT": -0.35,
+     "mean_dT": -0.37,
      "right_direction": 1.0
     },
     "brighter roofs": {
@@ -399,7 +448,7 @@
      "right_direction": 1.0
     },
     "trees replaced by buildings": {
-     "mean_dT": 0.76,
+     "mean_dT": 0.72,
      "right_direction": 1.0
     },
     "buildings on bare ground (info only)": {
@@ -419,13 +468,13 @@
     ]
    },
    "prevent": {
-    "cell": 3289,
-    "small_heat": 400,
-    "big_heat": 6325,
-    "big_grade": "E -> C",
+    "cell": 1873,
+    "small_heat": 118,
+    "big_heat": 3312,
+    "big_grade": "E -> B",
     "fix_cost_share": 0.005
    },
-   "seconds": 9.5
+   "seconds": 19.9
   },
   "a_12p973_77p590": {
    "name": "Sampangirama Nagar \u00b7 Bengaluru",
@@ -436,23 +485,23 @@
    "naive_day_mae": 1.86,
    "physics": {
     "more trees": {
-     "mean_dT": -0.25,
-     "right_direction": 0.987
+     "mean_dT": -0.24,
+     "right_direction": 0.983
     },
     "brighter roofs": {
      "mean_dT": -0.47,
      "right_direction": 1.0
     },
     "more paving": {
-     "mean_dT": 0.08,
+     "mean_dT": 0.09,
      "right_direction": 1.0
     },
     "trees replaced by buildings": {
-     "mean_dT": 0.81,
+     "mean_dT": 0.79,
      "right_direction": 1.0
     },
     "buildings on bare ground (info only)": {
-     "mean_dT": 0.19,
+     "mean_dT": 0.2,
      "right_direction": 1.0
     }
    },
@@ -468,13 +517,13 @@
     ]
    },
    "prevent": {
-    "cell": 1800,
-    "small_heat": 642,
-    "big_heat": 2625,
+    "cell": 2117,
+    "small_heat": 622,
+    "big_heat": 2742,
     "big_grade": "E -> C",
     "fix_cost_share": 0.005
    },
-   "seconds": 8.4
+   "seconds": 21.5
   },
   "a_13p042_80p234": {
    "name": "Chennai \u00b7 T. Nagar",
@@ -485,7 +534,7 @@
    "naive_day_mae": 1.0,
    "physics": {
     "more trees": {
-     "mean_dT": -0.39,
+     "mean_dT": -0.38,
      "right_direction": 1.0
     },
     "brighter roofs": {
@@ -493,11 +542,11 @@
      "right_direction": 1.0
     },
     "more paving": {
-     "mean_dT": 0.01,
+     "mean_dT": 0.02,
      "right_direction": 1.0
     },
     "trees replaced by buildings": {
-     "mean_dT": 0.64,
+     "mean_dT": 0.69,
      "right_direction": 1.0
     },
     "buildings on bare ground (info only)": {
@@ -517,13 +566,111 @@
     ]
    },
    "prevent": {
-    "cell": 2117,
-    "small_heat": 877,
-    "big_heat": 4845,
+    "cell": 2924,
+    "small_heat": 909,
+    "big_heat": 4699,
     "big_grade": "E -> C",
     "fix_cost_share": 0.005
    },
-   "seconds": 9.4
+   "seconds": 21.8
+  },
+  "a_16p713_76p720": {
+   "name": "Rajapura \u00b7 Yadgir",
+   "day_mae": 1.11,
+   "day_r2": 0.78,
+   "night_mae": 0.02,
+   "night_r2": 0.98,
+   "naive_day_mae": 2.52,
+   "physics": {
+    "more trees": {
+     "mean_dT": -0.92,
+     "right_direction": 1.0
+    },
+    "brighter roofs": {
+     "mean_dT": -0.9,
+     "right_direction": 1.0
+    },
+    "more paving": {
+     "mean_dT": 0.19,
+     "right_direction": 1.0
+    },
+    "trees replaced by buildings": {
+     "mean_dT": 1.62,
+     "right_direction": 1.0
+    },
+    "buildings on bare ground (info only)": {
+     "mean_dT": 0.29,
+     "right_direction": 1.0
+    }
+   },
+   "planner": {
+    "advantage_vs_best_simple": 1.2,
+    "best_simple": "Trees only",
+    "blocks_used_50L": 161,
+    "spent_50L": 4815400,
+    "cooling_by_budget_25L_50L_1Cr": [
+     2537,
+     3244,
+     3828
+    ]
+   },
+   "prevent": {
+    "cell": 2079,
+    "small_heat": 0,
+    "big_heat": 0,
+    "big_grade": "E -> E",
+    "fix_cost_share": 0.0
+   },
+   "seconds": 11.0
+  },
+  "a_16p715_76p734": {
+   "name": "Gogi Kona \u00b7 Yadgir",
+   "day_mae": 1.11,
+   "day_r2": 0.87,
+   "night_mae": 0.01,
+   "night_r2": 1.0,
+   "naive_day_mae": 3.11,
+   "physics": {
+    "more trees": {
+     "mean_dT": -0.79,
+     "right_direction": 1.0
+    },
+    "brighter roofs": {
+     "mean_dT": -0.9,
+     "right_direction": 1.0
+    },
+    "more paving": {
+     "mean_dT": 0.1,
+     "right_direction": 1.0
+    },
+    "trees replaced by buildings": {
+     "mean_dT": 2.25,
+     "right_direction": 1.0
+    },
+    "buildings on bare ground (info only)": {
+     "mean_dT": 0.91,
+     "right_direction": 1.0
+    }
+   },
+   "planner": {
+    "advantage_vs_best_simple": 1.0,
+    "best_simple": "Trees only",
+    "blocks_used_50L": 181,
+    "spent_50L": 4996800,
+    "cooling_by_budget_25L_50L_1Cr": [
+     608,
+     942,
+     1330
+    ]
+   },
+   "prevent": {
+    "cell": 3163,
+    "small_heat": 0,
+    "big_heat": 0,
+    "big_grade": "E -> E",
+    "fix_cost_share": 0.0
+   },
+   "seconds": 8.7
   },
   "a_19p040_72p854": {
    "name": "Mumbai \u00b7 Dharavi",
@@ -546,7 +693,7 @@
    },
    "physics": {
     "more trees": {
-     "mean_dT": -0.53,
+     "mean_dT": -0.62,
      "right_direction": 1.0
     },
     "brighter roofs": {
@@ -554,15 +701,15 @@
      "right_direction": 1.0
     },
     "more paving": {
-     "mean_dT": 0.07,
+     "mean_dT": 0.06,
      "right_direction": 1.0
     },
     "trees replaced by buildings": {
-     "mean_dT": 2.2,
+     "mean_dT": 2.1,
      "right_direction": 1.0
     },
     "buildings on bare ground (info only)": {
-     "mean_dT": 0.61,
+     "mean_dT": 0.6,
      "right_direction": 1.0
     }
    },
@@ -578,13 +725,13 @@
     ]
    },
    "prevent": {
-    "cell": 2924,
-    "small_heat": 431,
-    "big_heat": 4582,
-    "big_grade": "E -> B",
+    "cell": 2024,
+    "small_heat": 1880,
+    "big_heat": 6386,
+    "big_grade": "E -> C",
     "fix_cost_share": 0.005
    },
-   "seconds": 9.6
+   "seconds": 21.7
   },
   "a_28p631_77p217": {
    "name": "Delhi \u00b7 Connaught Place",
@@ -607,7 +754,7 @@
    },
    "physics": {
     "more trees": {
-     "mean_dT": -0.33,
+     "mean_dT": -0.37,
      "right_direction": 1.0
     },
     "brighter roofs": {
@@ -619,11 +766,11 @@
      "right_direction": 1.0
     },
     "trees replaced by buildings": {
-     "mean_dT": 0.61,
+     "mean_dT": 0.62,
      "right_direction": 1.0
     },
     "buildings on bare ground (info only)": {
-     "mean_dT": 0.13,
+     "mean_dT": 0.12,
      "right_direction": 1.0
     }
    },
@@ -639,13 +786,13 @@
     ]
    },
    "prevent": {
-    "cell": 2079,
-    "small_heat": 648,
-    "big_heat": 9201,
+    "cell": 794,
+    "small_heat": 2001,
+    "big_heat": 9530,
     "big_grade": "E -> C",
     "fix_cost_share": 0.005
    },
-   "seconds": 10.3
+   "seconds": 24.9
   },
   "a_8p516_76p969": {
    "name": "Sasthamangalam \u00b7 Thiruvananthapuram",
@@ -668,7 +815,7 @@
    },
    "physics": {
     "more trees": {
-     "mean_dT": -0.34,
+     "mean_dT": -0.33,
      "right_direction": 1.0
     },
     "brighter roofs": {
@@ -676,15 +823,15 @@
      "right_direction": 1.0
     },
     "more paving": {
-     "mean_dT": 0.06,
+     "mean_dT": 0.04,
      "right_direction": 1.0
     },
     "trees replaced by buildings": {
-     "mean_dT": 0.76,
+     "mean_dT": 0.75,
      "right_direction": 1.0
     },
     "buildings on bare ground (info only)": {
-     "mean_dT": 0.21,
+     "mean_dT": 0.2,
      "right_direction": 1.0
     }
    },
@@ -700,13 +847,13 @@
     ]
    },
    "prevent": {
-    "cell": 3278,
-    "small_heat": 853,
-    "big_heat": 5241,
+    "cell": 1120,
+    "small_heat": 192,
+    "big_heat": 2861,
     "big_grade": "E -> B",
     "fix_cost_share": 0.005
    },
-   "seconds": 7.4
+   "seconds": 22.7
   },
   "blr_koramangala": {
    "name": "Bengaluru \u00b7 Koramangala / HSR",
@@ -737,15 +884,15 @@
      "right_direction": 1.0
     },
     "more paving": {
-     "mean_dT": 0.05,
+     "mean_dT": 0.11,
      "right_direction": 1.0
     },
     "trees replaced by buildings": {
-     "mean_dT": 0.9,
+     "mean_dT": 0.89,
      "right_direction": 1.0
     },
     "buildings on bare ground (info only)": {
-     "mean_dT": 0.21,
+     "mean_dT": 0.29,
      "right_direction": 1.0
     }
    },
@@ -761,13 +908,13 @@
     ]
    },
    "prevent": {
-    "cell": 2034,
-    "small_heat": 589,
-    "big_heat": 5392,
+    "cell": 1256,
+    "small_heat": 1212,
+    "big_heat": 4252,
     "big_grade": "E -> C",
     "fix_cost_share": 0.005
    },
-   "seconds": 7.3
+   "seconds": 20.9
   }
  },
  "failures": []

@@ -130,6 +130,7 @@ async function openArea(id) {
   map.flyToBounds(m.bounds, {padding: [40, 40], duration: 1.2});
   if (natKey !== "none") { const r0 = $$("input[name=nat]").find(r => r.value === "none"); if (r0) r0.checked = true; setNat("none"); }
   $("#areaName").textContent = m.name || id;
+  $("#ruralNote").classList.toggle("hidden", !A.rural);
   $("#areaMeta").textContent = `${m.lat.toFixed(3)}°N ${m.lon.toFixed(3)}°E · 1.9 × 1.9 km · 30 m · ${m.landsat_scenes} Landsat scenes`;
   const s = A.stats;
   $("#kpis").innerHTML = kpi("Avg day heat", `${fmt(s.day_mean)}°`, "ground surface", "hot") + kpi("Hottest block", `${fmt(s.day_max)}°`, "", "bad") +
@@ -221,7 +222,7 @@ $("#runOpt").onclick = async () => {
     $("#optK").innerHTML = `<div class="verdict" style="grid-column:1/-1">At government rates, <b>${inr(best.cost)}</b> buys ${list}.
       This cools the ground around <b>${fmt(r.people_cooled, 0)} people</b> by <b>${fmt(r.avg_cool, 1)} °C</b> on average${r.people_05 ? ` (${fmt(r.people_05, 0)} of them by more than 0.5 °C)` : ""}${r.sites_cooled ? `, including <b>${r.sites_cooled}</b> schools / hospitals` : ""}.
       ${r.vs_simple > 1.05 ? `That is <b>${fmt(r.vs_simple, 1)}×</b> the cooling of the best simple plan ("${r.simple_name.toLowerCase()}") for the same money.` : ""}
-      <div class="muted small" style="margin-top:6px">Ground surface temperature${r.tree_share > 0.3 ? `, once trees mature (about 15 years); cool roofs work from day one` : ""}. Air temperature drops far less than the surface.${r.summary.some(x => x.name === "Cool roofs") && r.roof ? ` Cool-roof effect used for this area: ${r.roof.k} °C per +0.1 reflectivity (studies: 0.3–1.0).` : ""}</div></div>` +
+      <div class="muted small" style="margin-top:6px">Ground surface temperature${r.tree_share > 0.3 ? `, once trees mature (about 15 years); cool roofs work from day one` : ""}. Air temperature drops far less than the surface.${r.rural ? ` <b class="bad">Farmland area: outside the urban model's range, so this cooling is overstated.</b>` : ""}${r.summary.some(x => x.name === "Cool roofs") && r.roof ? ` Cool-roof effect used for this area: ${r.roof.k} °C per +0.1 reflectivity (studies: 0.3–1.0).` : ""}</div></div>` +
       kpi(r.target ? "Cost" : "Spent", inr(best.cost), `${r.picks.length} work orders`) +
       kpi("People cooled", fmt(r.people_cooled, 0), `${fmt(r.area_ha, 0)} ha of ground`, "good") +
       kpi("Cost per person", r.cost_per_person ? `₹${fmt(r.cost_per_person, 0)}` : "—", "one-off, lasts 10–40 yrs") +

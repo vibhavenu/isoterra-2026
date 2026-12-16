@@ -227,6 +227,11 @@ def dn_cache(aid, df, hm):
     return CACHE[key]
 
 
+def is_rural(df):
+    """Under 10% paved/built ground: farmland or forest, outside what the urban heat model was built for."""
+    return bool(df.impervious[~df.water].mean() < 0.10)
+
+
 def risk(df, hm):
     t = hm.base["lst_day"] + 0.5 * hm.base["lst_night"]
     return (t - t.mean()) * np.log1p(df["pop"].values) * np.where(df.site != "", 2, 1)
@@ -242,7 +247,7 @@ def area_info(aid: str):
     vf = AREAS / aid / "validation.json"
     val = json.loads(vf.read_text()) if vf.exists() else None
     if val: val = {k: v for k, v in val.items() if k not in ("points", "cells")}
-    return {"id": aid, "meta": meta, "n": int(df.row.max()) + 1, "validation": val,
+    return {"id": aid, "meta": meta, "n": int(df.row.max()) + 1, "validation": val, "rural": is_rural(df),
             "cv": {k: {kk: round(float(vv), 3) for kk, vv in v.items()} for k, v in hm.cv.items()}, "roof": hm.roof,
             "layers": {"lst_day": r2(hm.base["lst_day"]), "lst_night": r2(hm.base["lst_night"]), "risk": r2(rk),
                        "ndvi": r2(df.ndvi), "impervious": r2(df.impervious), "building_cover": r2(df.building_cover),
@@ -379,7 +384,7 @@ def optimise(aid: str, q: Opt):
             "summary": sorted(summary, key=lambda x: -x["cost"]), "costs": costs,
             "peak_day": round(float(-best["dday"].min()), 2), "peak_night": round(float(-best["dnight"].min()), 2),
             "people_cooled": round(float(df["pop"].values[best["dday"] < -0.2].sum())),
-            **_realism(df, res, best, summary), "roof": hm.roof,
+            **_realism(df, res, best, summary), "roof": hm.roof, "rural": is_rural(df),
             "sites_cooled": int((near_sites & (best["dday"] < -0.2)).sum())}
 
 

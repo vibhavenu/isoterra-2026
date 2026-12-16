@@ -151,3 +151,4 @@ details.more>*:last-child{margin-bottom:12px}
 #demo .dh{display:flex;justify-content:space-between;margin-bottom:6px}#demo .dh b{color:#ff8a1f;font-size:14px}#demo .dh span{color:#7c8797;font-size:12px}
 #demo .db{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}#demo .db button{padding:6px 12px}
 .icard .cost .rate{display:block;font-size:10px;text-decoration:none;margin-top:2px}.icard .cost .rate.govt{color:#3ddc97}.icard .cost .rate.market{color:#fdb64e}
+.card.warn{border-left:3px solid #fdb64e;color:#f3d9a8;font-size:12px;line-height:1.45;margin:8px 0}
