@@ -231,10 +231,6 @@ $("#runOpt").onclick = async () => {
       <td>${unitFmt(s.units, s.unit)}</td><td>${inr(s.cost)}</td><td>${fmt(s.share * 100, 0)}%</td></tr>`).join("");
     chart("mixChart", "doughnut", r.summary.map(s => s.name), [{data: r.summary.map(s => s.cost), backgroundColor: r.summary.map(s => C[s.key].color), borderColor: "#11151c", borderWidth: 2}],
       {responsive: false, cutout: "62%", plugins: {legend: {display: false}, tooltip: {callbacks: {label: c => `${c.label}: ${inr(c.raw)}`}}}});
-    chart("optChart", "bar", r.strategies.map(s => s.name), [{data: r.strategies.map(s => s.exposure),
-      backgroundColor: r.strategies.map(s => s.name.startsWith("Isoterra") ? "#ff8a1f" : "#3a4556")}],
-      {indexAxis: "y", plugins: {legend: {display: false}, tooltip: {callbacks: {afterLabel: c => `${fmt(r.strategies[c.dataIndex].per_lakh, 1)} per ₹ lakh`}}},
-       scales: {x: {title: {display: true, text: "heat exposure avoided (person-°C)", color: "#7c8797"}}}});
     $("#siteTbl tbody").innerHTML = r.picks.slice(0, 10).map((p, k) => `<tr data-i="${p.i}"><td>${k + 1}</td>
       <td><span class="chipk"><i style="background:${C[p.key].color}"></i>${C[p.key].name}</span></td><td>${unitFmt(p.units, C[p.key].unit)}</td>
       <td>${p.site || p.landuse}</td><td>${fmt(p.dT, 2)}°</td><td>${inr(p.cost)}</td></tr>`).join("");
