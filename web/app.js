@@ -92,14 +92,16 @@ function gridCanvas(vals, ramp, lo, hi, maskSmall) {
     const [R, G, B] = interp(ramp.pal, (v - lo) / (hi - lo || 1));
     im.data.set([R, G, B, 255], p);
   }
-  ctx.putImageData(im, 0, 0); return c.toDataURL();
+  ctx.putImageData(im, 0, 0);
+  const S = 8, big = document.createElement("canvas"); big.width = big.height = n * S;   // 30 m cells -> smooth surface
+  const bx = big.getContext("2d"); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = "high";
+  bx.drawImage(c, 0, 0, n * S, n * S); return big.toDataURL();
 }
 function drawGrid(vals, rampKey, opts = {}) {
   const ramp = RAMPS[rampKey]; let lo = opts.lo ?? pct(vals, .02), hi = opts.hi ?? pct(vals, .98);
   const url = gridCanvas(vals, ramp, lo, hi, opts.mask);
   if (gridImg) map.removeLayer(gridImg);
-  gridImg = L.imageOverlay(url, A.meta.bounds, {pane: "grid", opacity: +$("#gridOp").value, className: "pix"}).addTo(map);
-  gridImg.getElement().style.imageRendering = "pixelated";
+  gridImg = L.imageOverlay(url, A.meta.bounds, {pane: "grid", opacity: +$("#gridOp").value}).addTo(map);
   legend(ramp.name, ramp.pal, lo, hi, ramp.unit);
 }
 $("#gridOp").oninput = e => gridImg && gridImg.setOpacity(+e.target.value);
@@ -133,11 +135,8 @@ async function openArea(id) {
   $("#kpis").innerHTML = kpi("Avg day heat", `${fmt(s.day_mean)}°`, "ground surface", "hot") + kpi("Hottest block", `${fmt(s.day_max)}°`, "", "bad") +
     kpi("Avg night heat", `${fmt(s.night_mean)}°`) + kpi("Residents", fmt(s.pop, 0)) + kpi("Tree cover", `${fmt(s.tree * 100, 0)}%`, "", "good") +
     kpi("Hot-night residents", fmt(s.slow_recovery, 0), "homes that stay warm at night", "hot");
-  renderVal(A.validation);
   $("#prio tbody").innerHTML = A.priority.slice(0, 6).map((p, k) => `<tr data-i="${p.i}"><td>${k + 1}</td><td>${p.landuse}${p.site ? ` · <span class="muted">${p.site}</span>` : ""}</td><td>${fmt(p.day)}</td><td>${fmt(p.night)}</td><td>${fmt(p.pop, 0)}</td></tr>`).join("");
   $$("#prio tbody tr").forEach(tr => tr.onclick = () => { const i = +tr.dataset.i; map.flyTo(L.latLngBounds(cellBounds(i)).getCenter(), 17); diagnose(i); });
-  $("#validity").innerHTML = `<b>Model validity</b> · spatial block cross-validation: day LST ±${A.cv.lst_day.mae.toFixed(2)} °C (R² ${A.cv.lst_day.r2.toFixed(2)}).
-    Night: MODIS 1 km downscaled to 30 m (city-wide fit R² ${m.night_r2}). Hybrid model: gradient boosting with physical monotonic constraints. Cool-roof effect here: <b>${A.roof.k} °C per +0.1 reflectivity</b>, from published studies (0.6) checked against this area's satellite data${A.roof.local != null ? ` (${A.roof.local} ± ${A.roof.local_sd})` : ""}. Surface temperature, not air temperature.`;
   $("#cellCard").className = "card hint"; $("#cellCard").textContent = "Click any cell inside the analysis box to diagnose it.";
   $("#optOut").classList.add("hidden"); $("#impOut").classList.add("hidden");
   $$(".tabs button").forEach(b => b.disabled = false); $("#btn3d").disabled = false;
@@ -148,20 +147,6 @@ const kpi = (k, v, d = "", cls = "") => `<div class="kpi"><div class="k">${k}</d
 function setGrid(k) { gridKey = k; $$("#gridLayer button").forEach(b => b.classList.toggle("on", b.dataset.l === k));
   drawGrid(A.layers[k], k, k === "night_exposure" ? {lo: 0, mask: true} : {}); }
 $$("#gridLayer button").forEach(b => b.onclick = () => setGrid(b.dataset.l));
-function renderVal(v) {
-  const el = $("#valCard");
-  if (!v) { el.innerHTML = `<div class="muted small">Test the model against what actually happened: blocks that were built up or greened between 2016–18 and 2023–25, compared with unchanged control blocks.</div>
-    <button class="ghost" id="runVal">Run historical validation (Landsat, ~15 s)</button>`;
-    $("#runVal").onclick = async () => { $("#runVal").disabled = true; $("#runVal").textContent = "Fetching 2016–18 and 2023–25 imagery…";
-      try { const r = await api(`/api/area/${A.id}/validation`); A.validation = r; renderVal(r); } catch (e) { $("#runVal").textContent = "Failed: " + e; } };
-    return; }
-  if (v.status !== "ok") { el.innerHTML = `<div class="muted small">${v.note}</div>`; return; }
-  el.innerHTML = `<div class="kpis">${kpi("Direction correct", `${fmt(v.sign_agree * 100, 0)}%`, `${v.developed + v.greened} changed blocks`, "good")}
-    ${kpi("Correlation r", fmt(v.r, 2), "predicted vs observed")}${kpi("Error", `±${fmt(v.mae, 2)}°`, `no-change baseline ±${fmt(v.mae_null, 2)}°`)}</div>
-    <div class="small">Built-up blocks: observed <b>${v.obs_dev > 0 ? "+" : ""}${fmt(v.obs_dev, 2)} °C</b>, predicted <b>${v.pred_dev > 0 ? "+" : ""}${fmt(v.pred_dev, 2)} °C</b> ·
-    greened blocks: observed <b>${fmt(v.obs_green, 2)} °C</b>, predicted <b>${fmt(v.pred_green, 2)} °C</b>.</div>
-    <div class="muted small">Difference-in-differences vs ${v.controls} unchanged control blocks (background change ${v.background_warming > 0 ? "+" : ""}${v.background_warming} °C removed). Landsat ${v.scenes[0]} + ${v.scenes[1]} scenes.</div>`;
-}
 
 async function diagnose(i) {
   markLayer.clearLayers();
@@ -532,7 +517,8 @@ $("#q").oninput = () => { clearTimeout(qT); qT = setTimeout(async () => {
   $$("#qres div").forEach(d => d.onclick = () => { box.style.display = "none"; const ll = L.latLng(+d.dataset.lat, +d.dataset.lon);
     map.flyTo(ll, 14); showPin(ll, d.textContent.split(",").slice(0, 2).join(" ·")); });
 }, 350); };
-$("#city").onchange = () => { const id = $("#city").value; $("#city").value = ""; if (id) openArea(id); };
+$("#city").onchange = () => { const id = $("#city").value; $("#city").value = ""; if (id) openArea(id); };
+
 async function refreshAreas() {
   const as = await api("/api/areas");
   $("#areaList").innerHTML = as.map(a => `<div class="item" data-id="${a.id}"><span>${a.name || a.id}</span><small>${a.lat.toFixed(3)}, ${a.lon.toFixed(3)}</small></div>`).join("") || '<div class="muted">None yet. Search a place above.</div>';

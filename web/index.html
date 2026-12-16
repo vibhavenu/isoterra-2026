@@ -61,10 +61,6 @@
       <div id="cellCard" class="card hint">Click any cell inside the analysis box to diagnose it.</div>
       <div class="label">Blocks to fix first <span class="muted">· hot + many people · click to zoom</span></div>
       <table class="tbl" id="prio"><thead><tr><th>#</th><th>Area type</th><th>Day °C</th><th>Night °C</th><th>People</th></tr></thead><tbody></tbody></table>
-      <details class="more"><summary>How accurate is this?</summary>
-        <div class="card" id="valCard"></div>
-        <div class="foot" id="validity"></div>
-      </details>
     </section>
 
     <section id="tab-cool" class="tab">
@@ -73,11 +69,11 @@
       <div class="field"><label>Budget <b id="budgetV">₹50 lakh</b></label><input type="range" id="budget" min="10" max="1000" step="10" value="50"></div>
       <div class="field hidden" id="targetF"><label>Cooling target <b id="coolTV">30%</b> <span class="muted">of the most cooling possible</span></label><input type="range" id="coolT" min="0.05" max="0.8" step="0.05" value="0.3"></div>
       <button class="primary" id="runOpt">Make cooling plan</button>
-      <details class="more"><summary>Options · goal, priority, which interventions</summary>
+      <details class="more"><summary>Options · goal, priority, interventions</summary>
         <div class="label">Goal</div>
-        <div class="seg" id="goal"><button data-g="budget" class="on">Most cooling for my budget</button><button data-g="target">Cheapest way to a target</button></div>
+        <div class="seg" id="goal"><button data-g="budget" class="on">Most cooling for my budget</button></div>
         <div class="label">Protect</div>
-        <div class="seg" id="mode"><button data-m="people" class="on">Most people</button><button data-m="vulnerable">Schools &amp; hospitals first</button></div>
+        <div class="seg" id="mode"><button data-m="people" class="on">Most people</button></div>
         <div class="label">Interventions <span class="muted">· 👁 shows where each can go</span></div>
         <div id="catalog"></div>
       </details>

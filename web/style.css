@@ -99,7 +99,7 @@ pre{background:#0a0d12;border:1px solid var(--bd);padding:10px;height:180px;over
 .src b{display:block;font-weight:600;color:#e6e9ef}.src.satellite{border-color:#59a5d8}.src.estimated{border-color:#fdb64e}.src.simulated{border-color:#b77cff}.src.user-provided{border-color:#3ddc97}
 .tag{display:inline-block;font-size:10.5px;padding:1px 5px;border-radius:3px;background:#1a202a;margin:1px 0;white-space:nowrap}.tag.hot{background:rgba(255,77,79,.18);color:#ff9a9a}
 #altTbl tr.best td{background:rgba(255,138,31,.10);color:#ffd2a6}
-#valCard .kpis{margin-bottom:8px}#valCard .small{margin-top:6px}
+
 input[type=number]{background:#0b0e13;border:1px solid #2a3240;color:#e6e9ef;padding:6px 8px;border-radius:3px;width:100%;font:inherit;font-size:12px}
 .field.hidden{display:none}
 
