@@ -341,34 +341,8 @@ $("#runImp").onclick = async () => {
     const r = lastImpact = await api(`/api/area/${A.id}/impact`, body);
     if (tu === "") body.trees_removed = r.trees_on_plot * +$("#tree").value;
     const o = r.alternatives[0], best = r.alternatives[r.alternatives.length - 1];
-    const removed = r.trees_on_plot - o.trees_kept;
-    $("#impK").innerHTML = kpi("Day heat burden", fmt(o.day, 0), "person-°C added", "bad") + kpi("Night heat burden", fmt(o.night, 0), "person-°C added", "hot") +
-      kpi("Mature trees removed", fmt(removed, 0), `of ${fmt(r.trees_on_plot, 0)} ${r.trees_estimated ? "(estimated)" : "(survey)"}`, "hot") +
-      kpi("Cooling debt", fmt(o.debt, 0), "m²-years of lost shade", "bad") +
-      kpi("Peak warming", `+${fmt(Math.max(...r.dday), 2)}°`, `night +${fmt(Math.max(...r.dnight), 2)}°`) +
-      kpi("Floor area", `${fmt(r.floor_area / 1e3, 1)}k m²`, `≈ ${inr(r.build_cost)} build cost`);
-    $("#zoneTbl tbody").innerHTML = r.zones.map(z => `<tr><td>${z.zone}<div class="muted small">weight ${z.weight}</div></td><td>${fmt(z.pop, 0)}</td><td>${fmt(z.warmed_pop, 0)}</td>
-      <td class="${z.max_day > 0.2 ? "hot" : ""}">+${fmt(z.max_day, 2)}°</td><td>+${fmt(z.max_night, 2)}°</td>
-      <td>${z.sites.length ? z.sites.map(s => `<span class="tag ${s.day > 0.1 ? "hot" : ""}">${s.type} ${s.day > 0.005 ? "+" + fmt(s.day, 2) + "°" : "·"}</span>`).join(" ") : "<span class='muted'>none</span>"}</td></tr>`).join("");
-    $("#altTbl tbody").innerHTML = r.alternatives.map((a, k) => `<tr class="${k === r.alternatives.length - 1 ? "best" : ""}"><td>${a.label}</td><td>${fmt(a.trees_kept, 0)}</td>
-      <td>${fmt(a.day, 0)}</td><td>${fmt(a.night, 0)}</td><td>${fmt(a.debt, 0)}</td><td>${a.cost ? inr(a.cost) : "—"}</td></tr>`).join("");
-    chart("altChart", "bar", r.alternatives.map(a => a.label.replace("Least-cost meeting target", "Least-cost").replace("Best achievable within budget", "Best in budget")), [
-      {label: "Day burden", data: r.alternatives.map(a => a.day), backgroundColor: "#ff4d4f", stack: "s"},
-      {label: "Night burden", data: r.alternatives.map(a => a.night), backgroundColor: "#7a5cff", stack: "s"}],
-      {scales: {x: {stacked: true}, y: {stacked: true, title: {display: true, text: "person-°C added", color: "#7c8797"}}}});
     const red = 1 - best.total / Math.max(o.total, 1e-9), steps = describe(best.spec);
     $("#scoreCard").innerHTML = scoreCard(r, o, best, red, steps);
-    $("#mitig").innerHTML = `<div class="kpis">${kpi(best.feasible ? "Least-cost design meeting target" : "Best achievable", inr(best.cost), `${fmt(best.cost / r.build_cost * 100, 2)}% of build cost`, "hot")}
-      ${kpi("Added heat removed", P100(red), `target ${P100(r.target)}`, best.feasible ? "good" : "bad")}
-      ${kpi("Cooling debt avoided", fmt(o.debt - best.debt, 0), "m²-years", "good")}</div>
-      <ul>${steps.map(s => `<li>${s[0].toUpperCase() + s.slice(1)}</li>`).join("") || "<li>No change needed</li>"}</ul>
-      ${best.feasible ? `<div class="good small">Target met, and no school, hospital or clinic within 500 m is warmed by more than 0.1 °C.</div>`
-        : `<div class="bad small">Target not reachable with on-site measures${body.budget ? " within the budget" : ""}. Residual burden: <b>${fmt(best.total, 0)} person-°C</b>. Neutrality is not claimed; off-site cooling for the affected zones is needed.</div>`}`;
-    chart("debtChart", "line", r.debt.years, [
-      {label: "Mature canopy lost", data: r.debt.lost, borderColor: "#ff4d4f", backgroundColor: "rgba(255,77,79,.12)", fill: true, pointRadius: 0},
-      {label: `Replacement canopy · original (${Math.round(+$("#surv").value * 100)}% survival)`, data: r.debt.regrown, borderColor: "#fdb64e", pointRadius: 0},
-      {label: "Replacement canopy · least-cost design", data: r.debt_best.regrown, borderColor: "#19c3a6", pointRadius: 0, borderDash: [4, 3]}],
-      {scales: {x: {title: {display: true, text: "years after construction", color: "#7c8797"}}, y: {title: {display: true, text: "canopy m²", color: "#7c8797"}}}});
     const v = r.validation;
     $("#impFoot").innerHTML = `<b>Confidence.</b> Heat model ±${r.model_mae} °C (spatial cross-validation)${v && v.status === "ok" ? `; historical test on ${v.developed + v.greened} real changed blocks: right direction ${P100(v.sign_agree)} of the time, r = ${v.r}` : ""}.
       Burdens are a surface-temperature proxy (person-°C), not air temperature or UTCI. Operational heat uses parametric profiles. Zone weights are planning assumptions. Planning indicator only, not a legal liability or clearance.`;
