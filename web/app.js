@@ -343,9 +343,6 @@ $("#runImp").onclick = async () => {
     const o = r.alternatives[0], best = r.alternatives[r.alternatives.length - 1];
     const red = 1 - best.total / Math.max(o.total, 1e-9), steps = describe(best.spec);
     $("#scoreCard").innerHTML = scoreCard(r, o, best, red, steps);
-    const v = r.validation;
-    $("#impFoot").innerHTML = `<b>Confidence.</b> Heat model ±${r.model_mae} °C (spatial cross-validation)${v && v.status === "ok" ? `; historical test on ${v.developed + v.greened} real changed blocks: right direction ${P100(v.sign_agree)} of the time, r = ${v.r}` : ""}.
-      Burdens are a surface-temperature proxy (person-°C), not air temperature or UTCI. Operational heat uses parametric profiles. Zone weights are planning assumptions. Planning indicator only, not a legal liability or clearance.`;
     $("#impOut").classList.remove("hidden"); lastImpact.body = body; renderBA();
     $("#scoreCard").scrollIntoView({behavior: "smooth", block: "start"});
     if (window.view3d?.isOn()) view3d.map().flyTo({center: [L.latLngBounds(cellBounds(plotCenter)).getCenter().lng, L.latLngBounds(cellBounds(plotCenter)).getCenter().lat], zoom: 17.2, pitch: 58, duration: 1200});
