@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isoterra · Canyon heat study</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  body{display:flex;flex-direction:column;height:100vh;margin:0}
+  .cwrap{flex:1;display:flex;min-height:0}
+  .cpanel{width:410px;overflow-y:auto;background:#0f1319;border-right:1px solid #232a36;padding:16px 18px 40px}
+  .cpanel h2{margin:0 0 4px;font-size:17px}.cpanel h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#7c8797;margin:18px 0 8px}
+  #cmap{flex:1;position:relative}
+  .reason{font-size:12.5px;line-height:1.6;color:#cfd5de}.reason li{margin-bottom:5px}.reason b{color:#ff8a1f}
+  table.sv{width:100%;border-collapse:collapse;font-size:11px;font-family:"JetBrains Mono",monospace}
+  table.sv th,table.sv td{padding:4px 5px;border-bottom:1px solid #1f2630;text-align:right}table.sv th:first-child,table.sv td:first-child{text-align:left;font-family:Inter}
+  table.sv th{color:#7c8797;font-weight:500;font-size:10px}table.sv tr.pick td{background:rgba(255,138,31,.13);color:#ffd2a6}
+  table.sv tr.contrast td{color:#ff9a9a}
+  .pk{background:#141922;border:1px solid #232a36;padding:9px 10px;margin-bottom:7px;cursor:pointer;font-size:12px}
+  .pk:hover{border-color:#ff8a1f}.pk .h{display:flex;justify-content:space-between;font-weight:600}.pk .m{color:#9aa4b2;font-size:11px;margin:3px 0;font-family:"JetBrains Mono",monospace}
+  .pk ul{margin:4px 0 0 16px;padding:0;color:#cfd5de;font-size:11.5px;line-height:1.45}
+  .clegend{position:absolute;right:12px;bottom:28px;z-index:5;background:rgba(17,21,28,.94);border:1px solid #2a3240;padding:9px 12px;width:280px;font-size:11px}
+  .clegend .ramp{height:10px;margin:5px 0 3px}.clegend .ticks{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace}
+  .cseg{position:absolute;left:50%;transform:translateX(-50%);top:12px;z-index:5;display:flex;gap:0;background:rgba(17,21,28,.94);border:1px solid #2a3240}
+  .cseg button{background:none;border:0;color:#9aa4b2;padding:8px 12px;font:500 12px Inter;cursor:pointer;border-right:1px solid #232a36}
+  .cseg button.on{background:#ff8a1f;color:#0b0e13}
+  .method{font-size:11.5px;line-height:1.55;color:#9aa4b2}.method code{color:#e6e9ef}
+  .maplibregl-popup-content{background:#141922;color:#e6e9ef;font:12px/1.5 Inter;border:1px solid #2a3240;min-width:230px}.maplibregl-popup-tip{border-top-color:#141922}
+  .pv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:11.5px}.pv span:nth-child(even){font-family:"JetBrains Mono",monospace;text-align:right}
+details.more{margin:12px 0;border:1px solid #242b37;background:#11151c}
+details.more>summary{cursor:pointer;padding:8px 10px;font-size:12px;color:#c3cad5;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▸ ";color:#ff8a1f}
+details.more[open]>summary::before{content:"▾ "}
+details.more>*:not(summary){margin:8px 10px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" class="logo"><path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v7m0 0a2.4 2.4 0 1 0 .01 0" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+    <div><b>ISOTERRA</b><small>Canyon heat study · 4 m · Open Buildings 2.5D</small></div>
+  </div>
+  <a href="/" style="margin-left:auto;margin-right:6px;font-size:12px;color:#9aa4b2;text-decoration:none;border:1px solid #2a3240;padding:6px 10px">← Back to India map</a>
+</header>
+<div class="cwrap">
+  <aside class="cpanel">
+    <h2 id="ttl">Loading…</h2>
+    <div class="muted small" id="sub"></div>
+    <div class="kpis" id="ck" style="margin-top:12px"></div>
+    <h3>Why this neighbourhood</h3>
+    <ol class="reason" id="why"></ol>
+    <details class="more"><summary>All 12 neighbourhoods compared</summary>
+    <table class="sv" id="svy"><thead><tr><th>Area (600 m)</th><th>Trees</th><th>Bldg</th><th>T:B</th><th>H̄ m</th><th>LST °C</th></tr></thead><tbody></tbody></table>
+    <div class="muted small" style="margin-top:4px">Trees: ESA WorldCover · Buildings &amp; heights: Google Open Buildings 2.5D 2023 · LST: Landsat 8/9, Mar–May 2023–25.</div>
+    </details>
+    <h3>Enclosed ground is hotter</h3>
+    <canvas id="evc" height="170"></canvas>
+    <div class="muted small" id="evt"></div>
+    <h3>Worst heat traps <span class="muted">· click to fly there</span></h3>
+    <div id="pks"></div>
+    <details class="more"><summary>How it works</summary>
+    <div class="method">
+      Geometry from <b>Google Open Buildings 2.5D Temporal (2023)</b> only: building presence and height at 4 m, with a 100 m halo.
+      For every open-ground pixel: <code>sky view factor</code> from horizon angles in 16 directions (120 m radius, trees counted as 8 m obstacles),
+      <code>H/W</code> canyon ratio and distance to the nearest wall.<br><br>
+      <b>Night trapping potential</b> uses Oke (1981): <code>ΔT<sub>max</sub> = 15.27 − 13.88·SVF</code>, the maximum canyon heat island on a clear, calm night.
+      <b>Daytime trapped heat</b> is observed Landsat surface warming of open ground, weighted by enclosure (1 − SVF) and lack of tree shade.
+      <b>Trapped-heat index</b> = ½ night potential + ½ daytime trapped heat (each scaled 0–1).<br><br>
+      Limits: Landsat thermal is ~100 m native (30 m product), so 4 m patterns come from geometry, not from a 4 m thermometer. Surface, not air temperature. Heights carry ~1.5 m error.
+    </div>
+    </details>
+  </aside>
+  <div id="cmap">
+    <div class="cseg" id="mode">
+      <button data-m="trap" class="on">Trapped heat</button><button data-m="night">Hot nights</button>
+      <button data-m="svf">Open sky</button><button data-m="lst">Day heat</button><button data-m="hw">Street depth</button>
+    </div>
+    <div class="clegend" id="cleg"></div>
+  </div>
+</div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/static/canyon.js"></script>
+</body>
+</html>

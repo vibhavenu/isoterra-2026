@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Isoterra – Progress Report</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;max-width:760px;margin:40px auto;color:#222;line-height:1.5;font-size:13px}
+h1{font-size:22px;margin-bottom:2px}h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}
+.sub{color:#666;margin-top:0}
+</style></head><body>
+<h1>Isoterra – Project Progress Report</h1>
+<p class="sub">Urban Heat Intelligence for India · Code4Climate</p>
+
+<h2>Team Details</h2>
+<table>
+<tr><th>Team Number</th><td>8</td></tr>
+<tr><th>Team Name</th><td>Innovex</td></tr>
+<tr><th>Team Members</th><td>Vibha Venu, Tarun M, Shreya V Nair, Sidharth P S</td></tr>
+</table>
+
+<h2>Work Progress</h2>
+<p>We built Isoterra, a web tool that helps cities understand and reduce urban heat at the neighbourhood level. It follows three steps: <b>Explain → Cool → Prevent</b>.</p>
+<ul>
+<li><b>Data pipeline:</b> For any area in India, we pull live satellite and open data through Google Earth Engine: Landsat surface temperature, MODIS night temperature, Sentinel-2 vegetation and albedo, ESA land cover, Google Open Buildings (with heights), WorldPop population and OpenStreetMap schools and hospitals.</li>
+<li><b>Heat model:</b> A machine-learning model (gradient boosting with physics-based constraints) predicts surface temperature for every 30 m block and explains what is driving the heat.</li>
+<li><b>Explain module:</b> A 30 m "digital twin" of a neighbourhood showing day and night heat, heat retention, and plain-language reasons why each block is hot.</li>
+<li><b>Cool module:</b> Recommends where to place 8 cooling measures (street trees, Miyawaki forests, cool and green roofs, cool pavement, shade structures, etc.) within a fixed budget or cooling target, with cost estimates and downloadable work orders.</li>
+<li><b>Prevent module:</b> Checks how a new building would change local heat, day and night, and suggests design changes to keep it heat-neutral.</li>
+<li><b>Web app:</b> Interactive map interface with a 3D building view for site planning.</li>
+<li><b>Validation:</b> Tested the model against real changes between 2016–18 and 2023–25.</li>
+</ul>
+
+<h2>Current Status</h2>
+<p>A working prototype is complete and running end-to-end. Areas tested include Bengaluru (Koramangala, Basavanagudi), Mumbai (Dharavi), Delhi (Connaught Place), Thiruvananthapuram and Madurai. Validation results:</p>
+<table>
+<tr><th>Area</th><th>Changed blocks</th><th>Direction correct</th><th>Error (model vs. baseline)</th></tr>
+<tr><td>Bengaluru · Koramangala</td><td>432</td><td>79%</td><td>1.05 vs 1.51 °C</td></tr>
+<tr><td>Mumbai · Dharavi</td><td>112</td><td>82%</td><td>0.76 vs 0.78 °C</td></tr>
+<tr><td>Delhi · Connaught Place</td><td>193</td><td>77%</td><td>0.63 vs 0.89 °C</td></tr>
+</table>
+<p>Next steps: refine the interface, improve accuracy, and prepare the final demo.</p>
+
+<h2>Challenges Faced</h2>
+<ul>
+<li><b>No LiDAR for Indian cities:</b> We used satellite-derived building heights instead, which are less precise.</li>
+<li><b>Coarse night-time data:</b> MODIS night temperature is 1 km, so we had to downscale it to 30 m.</li>
+<li><b>Surface vs. air temperature:</b> Satellites measure ground surface heat, not the air temperature people feel.</li>
+<li><b>Processing time:</b> Building each new area takes 30–90 seconds, so we added caching.</li>
+<li><b>Limited cost data:</b> Intervention costs are indicative estimates, not local quotes.</li>
+</ul>
+</body></html>

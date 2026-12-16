@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isoterra · Urban Heat Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" class="logo"><path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v7m0 0a2.4 2.4 0 1 0 .01 0" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+    <div><b>ISOTERRA</b><small>Urban Heat Intelligence · India</small></div>
+  </div>
+  <div class="search">
+    <input id="q" placeholder="Search any place in India…" autocomplete="off">
+    <div id="qres" class="dropdown"></div>
+  </div>
+  <select id="city" title="Jump to an analysed area"><option value="">Jump to analysed area…</option></select>
+  <div class="spacer"></div>
+</header>
+
+<main>
+  <aside class="panel">
+    <nav class="tabs">
+      <button data-tab="overview" class="on">Overview</button>
+      <button data-tab="explore">01 Explain</button>
+      <button data-tab="cool">02 Cool</button>
+      <button data-tab="build">03 Prevent</button>
+    </nav>
+
+    <section id="tab-overview" class="tab on">
+      <h2>National heat screening</h2>
+      <button class="primary" id="demoBtn">▶ Guided demo (2 min)</button>
+      <p class="lead">Pick an analysed area below, or click anywhere on the map and press <b>Run 30 m analysis</b>.</p>
+      <div class="label">Analysed areas</div>
+      <div id="areaList" class="list"></div>
+      <div class="label">Deep-dive studies</div>
+      <a class="study" href="/canyon?id=basavanagudi"><b>Canyon heat study · Basavanagudi, Bengaluru</b><span>3D · 4 m · heat trapped between buildings (Open Buildings 2.5D)</span></a>
+      <div class="label">Three steps</div>
+      <ol class="steps">
+        <li><b>Explain</b>: where it is hot, and why.</li>
+        <li><b>Cool</b>: where to put trees, cool roofs and shade for a given budget.</li>
+        <li><b>Prevent</b>: how much heat a new building would add, and how to fix the design.</li>
+      </ol>
+    </section>
+
+    <section id="tab-explore" class="tab">
+      <div class="areahead"><h2 id="areaName">No area loaded</h2><span id="areaMeta" class="muted"></span></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="label">Show on map</div>
+      <div class="seg" id="gridLayer">
+        <button data-l="lst_day" class="on">Day heat</button><button data-l="lst_night">Night heat</button>
+        <button data-l="retention">Heat kept at night</button><button data-l="risk">People at risk</button>
+        <button data-l="ndvi">Trees</button><button data-l="impervious">Paving</button><button data-l="building_cover">Buildings</button>
+      </div>
+      <div id="cellCard" class="card hint">Click any cell inside the analysis box to diagnose it.</div>
+      <div class="label">Blocks to fix first <span class="muted">· hot + many people · click to zoom</span></div>
+      <table class="tbl" id="prio"><thead><tr><th>#</th><th>Area type</th><th>Day °C</th><th>Night °C</th><th>People</th></tr></thead><tbody></tbody></table>
+      <details class="more"><summary>How accurate is this?</summary>
+        <div class="card" id="valCard"></div>
+        <div class="foot" id="validity"></div>
+      </details>
+    </section>
+
+    <section id="tab-cool" class="tab">
+      <h2>Cooling plan</h2>
+      <p class="lead">Set a budget and press the button. The planner puts trees, cool roofs and shade where they protect the most people. Click any block to see what fits there.</p>
+      <div class="field"><label>Budget <b id="budgetV">₹50 lakh</b></label><input type="range" id="budget" min="10" max="1000" step="10" value="50"></div>
+      <div class="field hidden" id="targetF"><label>Cooling target <b id="coolTV">30%</b> <span class="muted">of the most cooling possible</span></label><input type="range" id="coolT" min="0.05" max="0.8" step="0.05" value="0.3"></div>
+      <button class="primary" id="runOpt">Make cooling plan</button>
+      <details class="more"><summary>Options · goal, priority, which interventions</summary>
+        <div class="label">Goal</div>
+        <div class="seg" id="goal"><button data-g="budget" class="on">Most cooling for my budget</button><button data-g="target">Cheapest way to a target</button></div>
+        <div class="label">Protect</div>
+        <div class="seg" id="mode"><button data-m="people" class="on">Most people</button><button data-m="vulnerable">Schools &amp; hospitals first</button></div>
+        <div class="label">Interventions <span class="muted">· 👁 shows where each can go</span></div>
+        <div id="catalog"></div>
+      </details>
+      <div id="optOut" class="hidden">
+        <div class="kpis" id="optK"></div>
+        <div class="seg" id="optView"><button data-v="plan" class="on">Where things go</button><button data-v="cool">Cooling · day</button><button data-v="cooln">Cooling · night</button></div>
+        <div class="label">What the money buys</div>
+        <div class="mix"><canvas id="mixChart" width="130" height="130"></canvas><table class="tbl" id="optTbl"><thead><tr><th>Intervention</th><th>Amount</th><th>Cost</th><th>Share of cooling</th></tr></thead><tbody></tbody></table></div>
+        <div class="label">Top sites <span class="muted">· click to zoom</span></div>
+        <table class="tbl" id="siteTbl"><thead><tr><th>#</th><th>Action</th><th>Amount</th><th>Where</th><th>Cooling</th><th>Cost</th></tr></thead><tbody></tbody></table>
+        <div class="row2"><button class="ghost" id="expCsv">⤓ Work orders (CSV)</button><button class="ghost" id="expGeo">⤓ Sites (GeoJSON)</button></div>
+        <details class="more"><summary>Compare with other strategies · method</summary>
+        <canvas id="optChart" height="150"></canvas>
+        <div class="foot">Portfolio scored by joint re-simulation, so interactions are not double-counted. Exposure = Δ(day + ½ night LST) × residents, with vulnerable sites weighted. Candidates are ranked by 10-year benefit (trees ramp up as they grow) per rupee of capex + 10 years of maintenance and water. Unit costs are indicative and editable.</div>
+        </details>
+      </div>
+    </section>
+
+    <section id="tab-build" class="tab">
+      <h2>New building check</h2>
+      <p class="lead">Click inside the orange box to place a plot, describe the building, and see how much heat it would add and the cheapest fix.</p>
+      <div class="grid2">
+        <div class="field"><label>Building type</label><select id="kind"></select></div>
+        <div class="field"><label>Plot size</label><select id="size"><option value="1">0.8 ha</option><option value="2" selected>2.2 ha</option><option value="3">4.4 ha</option></select></div>
+        <div class="field"><label>Floors <b id="floorsV">6</b></label><input type="range" id="floors" min="1" max="40" value="6"></div>
+        <div class="field"><label>Ground covered <b id="coverV">60%</b></label><input type="range" id="cover" min="0.2" max="0.9" step="0.05" value="0.6"></div>
+        <div class="field"><label>Trees cut <b id="treeV">75%</b></label><input type="range" id="tree" min="0" max="1" step="0.05" value="0.75"></div>
+        <div class="field"><label>Roof</label><select id="roof"></select></div>
+      </div>
+      <details class="more"><summary>More design options</summary>
+      <div class="muted small" id="profNote"></div>
+      <div class="grid2">
+        <div class="field"><label>Energy efficiency <b id="effV">Standard</b></label><input type="range" id="eff" min="0.6" max="1" step="0.1" value="1"></div>
+        <div class="field"><label>Open area paved <b id="pavedV">80%</b></label><input type="range" id="paved" min="0" max="1" step="0.05" value="0.8"></div>
+        <div class="field"><label>Parking surface</label><select id="parking"></select></div>
+        <div class="field"><label>Trees on plot (survey)</label><input type="number" id="treesUser" min="0" placeholder="from satellite"></div>
+        <div class="field"><label>Replacement species</label><select id="species"></select></div>
+        <div class="field"><label>Sapling survival <b id="survV">75%</b></label><input type="range" id="surv" min="0.3" max="1" step="0.05" value="0.75"></div>
+        <div class="field"><label>Cut added heat by <b id="targetV">65%</b></label><input type="range" id="target" min="0.3" max="1" step="0.05" value="0.65"></div>
+        <div class="field"><label>Fix budget (₹ lakh)</label><input type="number" id="devBudget" min="0" placeholder="no limit"></div>
+      </div>
+      </details>
+      <button class="primary" id="runImp" disabled>Place a plot on the map</button>
+      <div id="impOut" class="hidden">
+        <div id="scoreCard"></div>
+        <div class="label">Map</div>
+        <div class="seg" id="baView"><button data-v="before">Today</button><button data-v="after">After building</button><button data-v="dday" class="on">Added heat · day</button><button data-v="dnight">Added heat · night</button><button data-v="best">With the fix</button></div>
+        <details class="more"><summary>Full breakdown · neighbours, design options, tree loss</summary>
+        <div class="kpis" id="impK"></div>
+        <div class="label">Heat Impact Radius <span class="muted">· assessment zones, not measured heat spread</span></div>
+        <table class="tbl" id="zoneTbl"><thead><tr><th>Zone</th><th>Residents</th><th>Warmed</th><th>Max Δ day</th><th>Max Δ night</th><th>Sensitive sites</th></tr></thead><tbody></tbody></table>
+        <div class="label">Alternative designs <span class="muted">· same floor area</span></div>
+        <table class="tbl" id="altTbl"><thead><tr><th>Design</th><th>Trees kept</th><th>Day</th><th>Night</th><th>Debt m²·yr</th><th>Extra cost</th></tr></thead><tbody></tbody></table>
+        <canvas id="altChart" height="150"></canvas>
+        <div class="label">Heat neutrality check</div>
+        <div class="card" id="mitig"></div>
+        <div class="label">Cooling debt · lost mature shade until replacements mature</div>
+        <canvas id="debtChart" height="160"></canvas>
+        </details>
+        <button class="ghost" id="report">⤓ Download Urban Thermal Impact Statement</button>
+        <div class="foot" id="impFoot"></div>
+      </div>
+    </section>
+  </aside>
+
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div id="map3d" class="hidden"></div>
+    <button id="btn3d" class="btn3d" title="3D buildings view for site planning" disabled>3D</button>
+    <div id="s3d" class="s3d hidden"></div>
+    <div class="mapctl" id="layerCtl">
+      <div class="label">National layer</div>
+      <div id="natLayers"></div>
+      <div class="row"><span class="muted">Opacity</span><input type="range" id="natOp" min="0" max="1" step="0.05" value="0.7"></div>
+      <div class="label">Basemap</div>
+      <div class="seg small" id="base"><button data-b="sat" class="on">Satellite</button><button data-b="dark">Dark</button><button data-b="streets">Streets</button></div>
+      <div class="row"><span class="muted">30 m grid opacity</span><input type="range" id="gridOp" min="0" max="1" step="0.05" value="0.75"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="analyse hidden" id="analyseBox">
+      <div><b id="pinTxt"></b><span class="muted">Analyse a 1.9 km × 1.9 km block at 30 m resolution (≈1–2 min)</span></div>
+      <button class="primary" id="analyseBtn">Run 30 m analysis</button>
+    </div>
+    <div class="status"><span id="coords">—</span><span id="zoomLbl"></span><span class="muted">Landsat 8/9 · Sentinel-2 · MODIS · ESA WorldCover · Google Open Buildings · WorldPop · OSM</span></div>
+  </div>
+</main>
+
+<div class="modal hidden" id="jobModal"><div class="box">
+  <div class="label">Building digital twin</div><h3 id="jobStage">Starting…</h3>
+  <div class="bar"><i id="jobBar"></i></div><pre id="jobLog"></pre>
+</div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/view3d.js"></script>
+</body>
+</html>

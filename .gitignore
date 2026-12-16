@@ -1,0 +1,9 @@
+# Python caches
+__pycache__/
+*.pyc
+
+# Trained heat models: rebuilt automatically from data/areas/*/grid.csv on first load
+*.pkl
+
+# Local Claude Code settings
+.claude/settings.local.json
