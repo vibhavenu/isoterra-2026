@@ -34,6 +34,17 @@ details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::before{content:"▸ ";color:#ff8a1f}
 details.more[open]>summary::before{content:"▾ "}
 details.more>*:not(summary){margin:8px 10px}
+@media (max-width:900px){.clegend{bottom:50px}}
+/* small screens: map on top, text below (same as the main page) */
+@media (max-width:760px){
+  .cwrap{flex-direction:column-reverse}
+  .cpanel{width:auto;height:52%;border-right:0;border-top:1px solid #232a36;padding:12px 14px 30px}
+  #cmap{min-height:0}
+  .cseg{left:48px;right:8px;top:8px;transform:none}
+  .cseg button{flex:1;padding:5px 2px;font-size:10.5px;line-height:1.25}
+  .clegend{left:8px;right:auto;bottom:50px;width:210px;padding:6px 8px}
+  .clegend .muted{display:none}
+}
 </style>
 </head>
 <body>

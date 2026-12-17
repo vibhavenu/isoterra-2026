@@ -37,7 +37,7 @@
       m3.on("click", "bld", e => {
         const p = e.features[0].properties, i = p.cell;
         const t = A.layers.lst_day[i], nt = A.layers.lst_night[i];
-        new maplibregl.Popup({maxWidth: "280px"}).setLngLat(e.lngLat).setHTML(`<b>Building</b> · ${fmt(p.h, 1)} m tall (~${Math.max(1, Math.round(p.h / 3.3))} floors) · ${fmt(p.area, 0)} m² footprint
+        new maplibregl.Popup({maxWidth: "280px"}).setLngLat(e.lngLat).setHTML(`<b>Building</b> · ${fmt(p.h, 1)} m tall (~${Math.max(1, Math.round(p.h / 3.3))} floor${Math.round(p.h / 3.3) > 1 ? "s" : ""}) · ${fmt(p.area, 0)} m² footprint
           <div class="muted">Block surface temperature: ${fmt(t, 1)} °C day · ${fmt(nt, 1)} °C night</div>${p.note ? `<div style="margin-top:4px">${p.note}</div>` : ""}`).addTo(m3);
       });
       m3.on("mouseenter", "bld", () => m3.getCanvas().style.cursor = "pointer");
@@ -46,12 +46,20 @@
     });
   }
 
-  async function loadBuildings() {
-    if (BLDG && BLDG_ID === A.id) return true;
+  let loading = null, loadingId = null;
+  function loadBuildings() {
+    if (BLDG && BLDG_ID === A.id) return Promise.resolve(true);
+    const id = A.id;
+    if (loadingId !== id) { loadingId = id; loading = fetchBuildings(id).finally(() => { if (loadingId === id) loadingId = null; }); }
+    return loading;
+  }
+  async function fetchBuildings(id) {
     status("Loading 3D buildings…");
     for (let k = 0; k < 60; k++) {
-      const r = await fetch(`/api/area/${A.id}/buildings`).then(x => x.json());
-      if (r.type === "FeatureCollection") { BLDG = r; BLDG_ID = A.id; status(""); return true; }
+      let r;
+      try { r = await fetch(`/api/area/${id}/buildings`).then(x => x.json()); } catch (e) { status("3D buildings unavailable right now"); return false; }
+      if (id !== A.id) return false;
+      if (r.type === "FeatureCollection") { BLDG = r; BLDG_ID = id; status(""); return true; }
       if (String(r.status).startsWith("error")) { status("3D buildings unavailable: " + r.status); return false; }
       status(`Fetching building footprints & heights from Google Open Buildings via Earth Engine… (first time only, ~40 s)`);
       await new Promise(res => setTimeout(res, 3000));
@@ -61,6 +69,7 @@
   }
   function status(t) { const el = $("#s3d"); el.textContent = t; el.classList.toggle("hidden", !t); }
 
+  let gridLegend = "";   // legend of whichever layer is painted on the ground
   let lastUrl = null;
   async function groundImage() {   // the 2D grid image, rebuilt as 30 m ground tiles under the extruded buildings
     if (!gridImg) return;
@@ -68,9 +77,10 @@
     if (url === lastUrl && m3.getSource("heatcells")) return;
     lastUrl = url;
     const img = new Image(); img.src = url; await img.decode();
-    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
-    const x = c.getContext("2d"); x.drawImage(img, 0, 0);
-    const px = x.getImageData(0, 0, c.width, c.height).data, n = A.n, [[S, W], [N, E]] = A.meta.bounds;
+    if (url !== lastUrl) return;
+    const n = A.n, c = document.createElement("canvas"); c.width = c.height = n;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0, n, n);
+    const px = x.getImageData(0, 0, n, n).data, [[S, W], [N, E]] = A.meta.bounds;
     const dy = (N - S) / n, dx = (E - W) / n, feats = [];
     for (let r = 0; r < n; r++) for (let q = 0; q < n; q++) {      // canvas row 0 = north
       const k = (r * c.width + q) * 4; if (px[k + 3] < 10) continue;
@@ -89,10 +99,10 @@
 
   function paint() {
     if (!ready || !BLDG || !A) return;
+    if (BLDG_ID !== A.id) { loadBuildings().then(ok => { if (ok && on) { const c = L.latLngBounds(A.meta.bounds).getCenter(); m3.jumpTo({center: [c.lng, c.lat]}); paint(); } }); return; }
     const tab = $(".tabs button.on").dataset.tab, feats = BLDG.features, objs = [], ground = [], rings = [];
     let legendHtml = "";
     groundImage();
-    const day = A.layers.lst_day, lo = pct(day, .05), hi = pct(day, .95);
     let bld;
     if (tab === "cool" && OPT) {
       const C = SUIT.catalog, byCell = {};
@@ -115,7 +125,7 @@
         for (const k of ["cool_pavement", "permeable"]) if (ps[k]) ground.push(F(rect(w, s, e, n), {col: C[k].color, op: 0.55}));
       });
       const used = [...new Set(OPT.picks.map(p => p.key))];
-      legendHtml = `<div class="t">3D · sited interventions</div><div class="planleg">${used.map(k => `<span><i style="background:${C[k].color}"></i>${C[k].name}</span>`).join("")}<span><i style="background:#4a5262"></i>Other buildings</span></div>`;
+      legendHtml = (optView !== "plan" || suitKey ? gridLegend : "") + `<div class="t">3D · sited interventions</div><div class="planleg">${used.map(k => `<span><i style="background:${C[k].color}"></i>${C[k].name}</span>`).join("")}<span><i style="background:#4a5262"></i>Other buildings</span></div>`;
     } else if (tab === "build" && lastImpact) {
       const r = lastImpact, q = r.body, plot = new Set(r.cells);
       bld = feats.filter(f => !plot.has(f.properties.cell)).map(f => ({...f, properties: {...f.properties, col: "#6b7482"}}));
@@ -144,8 +154,7 @@
         <div class="muted small">Ground colour: ${RAMPS[baView === "before" || baView === "after" ? "lst_day" : "warm"].name}</div>`;
     } else {
       bld = feats.map(f => ({...f, properties: {...f.properties, col: "#6b7482"}}));
-      legendHtml = `<div class="t">3D · ground heat between buildings (buildings grey)</div><div class="ramp" style="background:linear-gradient(90deg,${HEAT.join(",")})"></div>
-        <div class="ticks"><span>${fmt(lo, 1)}</span><span>${fmt((lo + hi) / 2, 1)}</span><span>${fmt(hi, 1)} °C</span></div>`;
+      legendHtml = gridLegend + `<div class="muted small">3D · shown on the ground between the grey buildings</div>`;
     }
     m3.getSource("bld").setData({type: "FeatureCollection", features: bld});
     m3.getSource("obj").setData({type: "FeatureCollection", features: objs});
@@ -179,5 +188,5 @@
   const _fly = map.flyTo.bind(map);   // table rows / priority lists fly the 3D camera too
   map.flyTo = (ll, z, o) => { if (on && m3) { const c = L.latLng(ll); m3.flyTo({center: [c.lng, c.lat], zoom: Math.min(18.5, (z || 17) + 0.3), pitch: 58, duration: 1400}); } return _fly(ll, z, o); };
   const _drawGrid = window.drawGrid;
-  window.drawGrid = function (...a) { _drawGrid.apply(this, a); if (on) setTimeout(paint, 0); };
+  window.drawGrid = function (...a) { _drawGrid.apply(this, a); gridLegend = $("#legend").innerHTML; if (on) setTimeout(paint, 0); };
 })();

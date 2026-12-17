@@ -50,6 +50,7 @@ function legend() {
 }
 
 function setMode(m) {
+  if (!m3.getSource("g") || !m3.getLayer("vol")) return;   // map still loading
   mode = m; $$("#mode button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
   const [[s, w], [n, e]] = D.bounds;
   m3.getSource("g").updateImage({url: canvasFor(m), coordinates: [[w, n], [e, n], [e, s], [w, s]]});
@@ -73,9 +74,10 @@ async function main() {
   const ev = D.evidence, enc = ev.filter(b => parseFloat(b.band) < 0.8), opn = ev.filter(b => parseFloat(b.band) >= 0.9);
   const mean = a => a.reduce((x, b) => x + b.lst * b.n, 0) / a.reduce((x, b) => x + b.n, 0);
   const gap = mean(enc) - mean(opn);
-  $("#ck").innerHTML = kpi("Trees", `${fmt(D.tree_cover * 100, 0)}%`, "of the ground", "good") + kpi("Buildings", `${fmt(D.building_cover * 100, 0)}%`, `avg ${fmt(D.mean_height, 0)} m tall`) +
+  const S = D.survey, me = S.find(r => r.name === D.name), shiv = S.find(r => r.name === "Shivajinagar");
+  // same tree map (ESA WorldCover) as the comparison below, so the two figures agree
+  $("#ck").innerHTML = kpi("Trees", `${fmt((me?.tree ?? D.tree_cover) * 100, 0)}%`, "of the ground", "good") + kpi("Buildings", `${fmt(D.building_cover * 100, 0)}%`, `avg ${fmt(D.mean_height, 0)} m tall`) +
     kpi("Enclosed spots", `+${fmt(gap, 1)}°`, "hotter than open ground", "hot") + kpi("Calm nights", `up to +${fmt(D.night_pot_p95, 0)}°`, "in the tightest gaps", "bad");
-  const S = D.survey, me = S.find(r => r.name === D.name), shiv = S.find(r => r.name === "Shivajinagar"), second = S.filter(r => r.name !== D.name)[0];
   $("#why").innerHTML = `
     <li><b>Most trees for its buildings</b> of ${S.length} Bengaluru neighbourhoods checked: ${fmt(me.tree * 100, 0)}% trees vs ${fmt(me.bld * 100, 0)}% buildings. The only one where trees win.</li>
     <li><b>Real street canyons</b>: 2–4 storey buildings (avg ${fmt(me.h, 0)} m) on narrow lanes, so some spots are open and some are boxed in.</li>
@@ -131,4 +133,4 @@ async function main() {
       <span>Sky view</span><span>${p.svf}</span><span>H/W</span><span>${p.hw}</span><span>Surrounding walls</span><span>${p.wall_h} m</span>
       <span>Surface temp</span><span>${p.lst} °C</span><span>Night trapping</span><span>+${p.night} °C</span></div>`).addTo(m3); });
 }
-main();
+main().catch(e => { console.warn(e); $("#ttl").textContent = "Could not load the canyon study. Check the server and reload."; });

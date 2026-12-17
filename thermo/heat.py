@@ -31,16 +31,18 @@ def explain(df, hm, i, drivers, options, catalog, dn):
     why = [f"Hotter than {pct}% of this neighbourhood by day ({day[i]:.1f} °C)."]
     if dn["retention"][i] > 0.6:
         why.append(f"Retains {dn['retention'][i]:.0%} of its daytime excess heat after sunset, so overnight recovery is slow.")
-    if r["pop"] > np.percentile(df["pop"][land], 75):
+    if r["pop"] > max(np.percentile(df["pop"][land], 75), 10):   # farmland: almost any resident beats the 75th percentile
         why.append(f"Densely populated: ~{r['pop']:.0f} residents in this 30 m block.")
     if r.site or near:
-        why.append(f"{r.site or 'A school, hospital or clinic'} {'is in' if r.site else 'is within ~100 m of'} this block: vulnerable occupants.")
+        why.append(f"A sensitive site is in this block ({r.site}): vulnerable occupants." if r.site else
+                   "A school, hospital or clinic is within ~100 m of this block: vulnerable occupants.")
     top = sorted(drivers.items(), key=lambda kv: -kv[1])
     factors = [f"{k}: removing it could lower surface temperature by up to {v:.1f} °C" for k, v in top if v >= 0.1]
     choice = None
     if options:
         o = options[0]; c = catalog[o["key"]]
+        effect = f"≈{o['dT']:+.2f} °C on this block" if o["dT"] <= -0.05 else "mostly by cooling neighbouring blocks"
         choice = (f"{c['name']} ranks first here: it fits {o['units']} {c['unit']} in this block and gives the most "
-                  f"heat-exposure reduction per rupee (≈{o['dT']:+.2f} °C on this block for ₹{o['cost']/1e5:.1f} lakh).")
+                  f"heat-exposure reduction per rupee ({effect}, ₹{o['cost']/1e5:.1f} lakh).")
     return {"why_vulnerable": why, "top_factors": factors or ["No single on-site factor dominates; heat is mostly from surroundings."],
             "why_intervention": choice}

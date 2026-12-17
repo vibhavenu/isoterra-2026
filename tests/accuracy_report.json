@@ -47,9 +47,9 @@
     "blocks_used_50L": 191,
     "spent_50L": 4998300,
     "cooling_by_budget_25L_50L_1Cr": [
-     2628,
-     4049,
-     6714
+     2216,
+     4013,
+     6611
     ]
    },
    "prevent": {
@@ -57,9 +57,9 @@
     "small_heat": 1037,
     "big_heat": 2742,
     "big_grade": "E -> C",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 22.3
+   "seconds": 12.6
   },
   "a_12p862_77p439": {
    "name": "Kaniminike South \u00b7 Bengaluru",
@@ -103,14 +103,14 @@
     }
    },
    "planner": {
-    "advantage_vs_best_simple": 1.06,
+    "advantage_vs_best_simple": 1.0,
     "best_simple": "Trees only",
-    "blocks_used_50L": 155,
-    "spent_50L": 4997400,
+    "blocks_used_50L": 199,
+    "spent_50L": 4991000,
     "cooling_by_budget_25L_50L_1Cr": [
-     1810,
-     3400,
-     5990
+     1688,
+     3206,
+     5595
     ]
    },
    "prevent": {
@@ -118,9 +118,9 @@
     "small_heat": 62,
     "big_heat": 291,
     "big_grade": "E -> C",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 20.2
+   "seconds": 7.3
   },
   "a_12p878_77p447": {
    "name": "Kaniminike North \u00b7 Bengaluru",
@@ -169,9 +169,9 @@
     "blocks_used_50L": 207,
     "spent_50L": 4997200,
     "cooling_by_budget_25L_50L_1Cr": [
-     1983,
-     3702,
-     6750
+     1949,
+     3566,
+     6487
     ]
    },
    "prevent": {
@@ -179,9 +179,9 @@
     "small_heat": 260,
     "big_heat": 3143,
     "big_grade": "E -> C",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 22.9
+   "seconds": 8.9
   },
   "a_12p905_77p625": {
    "name": "Bommanahalli \u00b7 Bengaluru",
@@ -213,14 +213,14 @@
     }
    },
    "planner": {
-    "advantage_vs_best_simple": 1.33,
+    "advantage_vs_best_simple": 1.0,
     "best_simple": "Trees only",
-    "blocks_used_50L": 46,
-    "spent_50L": 4980200,
+    "blocks_used_50L": 128,
+    "spent_50L": 4992800,
     "cooling_by_budget_25L_50L_1Cr": [
-     2199,
-     4104,
-     7510
+     1512,
+     3001,
+     5645
     ]
    },
    "prevent": {
@@ -228,9 +228,9 @@
     "small_heat": 76,
     "big_heat": 2817,
     "big_grade": "E -> C",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 23.5
+   "seconds": 9.2
   },
   "a_12p918_77p484": {
    "name": "Kengeri \u00b7 Bengaluru",
@@ -274,14 +274,14 @@
     }
    },
    "planner": {
-    "advantage_vs_best_simple": 1.29,
+    "advantage_vs_best_simple": 1.0,
     "best_simple": "Trees only",
-    "blocks_used_50L": 89,
-    "spent_50L": 4997600,
+    "blocks_used_50L": 166,
+    "spent_50L": 4991300,
     "cooling_by_budget_25L_50L_1Cr": [
-     3135,
-     5109,
-     8688
+     2244,
+     3822,
+     6805
     ]
    },
    "prevent": {
@@ -289,9 +289,9 @@
     "small_heat": 763,
     "big_heat": 4397,
     "big_grade": "E -> C",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 23.5
+   "seconds": 9.7
   },
   "a_12p932_77p578": {
    "name": "Jayanagar \u00b7 Bengaluru",
@@ -336,13 +336,13 @@
    },
    "planner": {
     "advantage_vs_best_simple": 1.0,
-    "best_simple": "Cool roofs only",
-    "blocks_used_50L": 52,
-    "spent_50L": 4993800,
+    "best_simple": "Trees only",
+    "blocks_used_50L": 132,
+    "spent_50L": 4984800,
     "cooling_by_budget_25L_50L_1Cr": [
-     2411,
-     4809,
-     8341
+     1433,
+     2451,
+     4018
     ]
    },
    "prevent": {
@@ -350,9 +350,9 @@
     "small_heat": 847,
     "big_heat": 7385,
     "big_grade": "E -> D",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 22.0
+   "seconds": 8.8
   },
   "a_12p943_77p575": {
    "name": "Basavanagudi \u00b7 Bengaluru",
@@ -397,23 +397,23 @@
    },
    "planner": {
     "advantage_vs_best_simple": 1.0,
-    "best_simple": "Cool roofs only",
-    "blocks_used_50L": 43,
-    "spent_50L": 4987800,
+    "best_simple": "Trees only",
+    "blocks_used_50L": 134,
+    "spent_50L": 4992900,
     "cooling_by_budget_25L_50L_1Cr": [
-     2395,
-     4797,
-     8637
+     1832,
+     2656,
+     4198
     ]
    },
    "prevent": {
     "cell": 3280,
     "small_heat": 1050,
     "big_heat": 10502,
-    "big_grade": "E -> D",
-    "fix_cost_share": 0.005
+    "big_grade": "E -> C",
+    "fix_cost_share": 0.0049
    },
-   "seconds": 22.3
+   "seconds": 8.1
   },
   "a_12p952_77p585": {
    "name": "Lalbagh \u00b7 Bengaluru",
@@ -457,14 +457,14 @@
     }
    },
    "planner": {
-    "advantage_vs_best_simple": 1.42,
-    "best_simple": "Cool roofs only",
-    "blocks_used_50L": 30,
-    "spent_50L": 4988300,
+    "advantage_vs_best_simple": 1.0,
+    "best_simple": "Trees only",
+    "blocks_used_50L": 130,
+    "spent_50L": 4995000,
     "cooling_by_budget_25L_50L_1Cr": [
-     2396,
-     4323,
-     7802
+     1308,
+     2480,
+     4481
     ]
    },
    "prevent": {
@@ -472,9 +472,9 @@
     "small_heat": 118,
     "big_heat": 3312,
     "big_grade": "E -> B",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 19.9
+   "seconds": 9.2
   },
   "a_12p973_77p590": {
    "name": "Sampangirama Nagar \u00b7 Bengaluru",
@@ -506,14 +506,14 @@
     }
    },
    "planner": {
-    "advantage_vs_best_simple": 1.65,
-    "best_simple": "Cool roofs only",
-    "blocks_used_50L": 19,
-    "spent_50L": 4986600,
+    "advantage_vs_best_simple": 1.14,
+    "best_simple": "Trees only",
+    "blocks_used_50L": 53,
+    "spent_50L": 4979200,
     "cooling_by_budget_25L_50L_1Cr": [
-     3043,
-     4868,
-     8360
+     1401,
+     2053,
+     3285
     ]
    },
    "prevent": {
@@ -521,9 +521,9 @@
     "small_heat": 622,
     "big_heat": 2742,
     "big_grade": "E -> C",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 21.5
+   "seconds": 7.3
   },
   "a_13p042_80p234": {
    "name": "Chennai \u00b7 T. Nagar",
@@ -555,14 +555,14 @@
     }
    },
    "planner": {
-    "advantage_vs_best_simple": 1.41,
-    "best_simple": "Cool roofs only",
-    "blocks_used_50L": 68,
-    "spent_50L": 4994400,
+    "advantage_vs_best_simple": 1.0,
+    "best_simple": "Trees only",
+    "blocks_used_50L": 131,
+    "spent_50L": 4995100,
     "cooling_by_budget_25L_50L_1Cr": [
-     3895,
-     5889,
-     9445
+     1715,
+     3048,
+     5627
     ]
    },
    "prevent": {
@@ -570,9 +570,9 @@
     "small_heat": 909,
     "big_heat": 4699,
     "big_grade": "E -> C",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 21.8
+   "seconds": 7.7
   },
   "a_16p713_76p720": {
    "name": "Rajapura \u00b7 Yadgir",
@@ -604,14 +604,14 @@
     }
    },
    "planner": {
-    "advantage_vs_best_simple": 1.2,
+    "advantage_vs_best_simple": 1.08,
     "best_simple": "Trees only",
     "blocks_used_50L": 161,
     "spent_50L": 4815400,
     "cooling_by_budget_25L_50L_1Cr": [
-     2537,
-     3244,
-     3828
+     1250,
+     1884,
+     2398
     ]
    },
    "prevent": {
@@ -621,7 +621,7 @@
     "big_grade": "E -> E",
     "fix_cost_share": 0.0
    },
-   "seconds": 11.0
+   "seconds": 4.3
   },
   "a_16p715_76p734": {
    "name": "Gogi Kona \u00b7 Yadgir",
@@ -670,7 +670,7 @@
     "big_grade": "E -> E",
     "fix_cost_share": 0.0
    },
-   "seconds": 8.7
+   "seconds": 3.5
   },
   "a_19p040_72p854": {
    "name": "Mumbai \u00b7 Dharavi",
@@ -714,14 +714,14 @@
     }
    },
    "planner": {
-    "advantage_vs_best_simple": 1.3,
+    "advantage_vs_best_simple": 1.0,
     "best_simple": "Trees only",
-    "blocks_used_50L": 77,
-    "spent_50L": 4999700,
+    "blocks_used_50L": 127,
+    "spent_50L": 4998700,
     "cooling_by_budget_25L_50L_1Cr": [
-     8779,
-     13884,
-     20901
+     4968,
+     9134,
+     17181
     ]
    },
    "prevent": {
@@ -729,9 +729,9 @@
     "small_heat": 1880,
     "big_heat": 6386,
     "big_grade": "E -> C",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 21.7
+   "seconds": 8.2
   },
   "a_28p631_77p217": {
    "name": "Delhi \u00b7 Connaught Place",
@@ -775,14 +775,14 @@
     }
    },
    "planner": {
-    "advantage_vs_best_simple": 1.3,
+    "advantage_vs_best_simple": 1.0,
     "best_simple": "Trees only",
-    "blocks_used_50L": 58,
-    "spent_50L": 4985800,
+    "blocks_used_50L": 127,
+    "spent_50L": 4999900,
     "cooling_by_budget_25L_50L_1Cr": [
-     4549,
-     6598,
-     10452
+     3073,
+     4938,
+     8952
     ]
    },
    "prevent": {
@@ -790,9 +790,9 @@
     "small_heat": 2001,
     "big_heat": 9530,
     "big_grade": "E -> C",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 24.9
+   "seconds": 7.2
   },
   "a_8p516_76p969": {
    "name": "Sasthamangalam \u00b7 Thiruvananthapuram",
@@ -836,14 +836,14 @@
     }
    },
    "planner": {
-    "advantage_vs_best_simple": 1.64,
+    "advantage_vs_best_simple": 1.0,
     "best_simple": "Trees only",
-    "blocks_used_50L": 23,
-    "spent_50L": 4994500,
+    "blocks_used_50L": 131,
+    "spent_50L": 4997400,
     "cooling_by_budget_25L_50L_1Cr": [
-     2900,
-     4092,
-     6419
+     1177,
+     2086,
+     3849
     ]
    },
    "prevent": {
@@ -851,9 +851,9 @@
     "small_heat": 192,
     "big_heat": 2861,
     "big_grade": "E -> B",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 22.7
+   "seconds": 9.3
   },
   "blr_koramangala": {
    "name": "Bengaluru \u00b7 Koramangala / HSR",
@@ -897,14 +897,14 @@
     }
    },
    "planner": {
-    "advantage_vs_best_simple": 1.5,
+    "advantage_vs_best_simple": 1.0,
     "best_simple": "Trees only",
-    "blocks_used_50L": 99,
-    "spent_50L": 4996500,
+    "blocks_used_50L": 170,
+    "spent_50L": 4997500,
     "cooling_by_budget_25L_50L_1Cr": [
-     4146,
-     6700,
-     10239
+     2408,
+     4022,
+     6745
     ]
    },
    "prevent": {
@@ -912,9 +912,9 @@
     "small_heat": 1212,
     "big_heat": 4252,
     "big_grade": "E -> C",
-    "fix_cost_share": 0.005
+    "fix_cost_share": 0.0049
    },
-   "seconds": 20.9
+   "seconds": 6.9
   }
  },
  "failures": []

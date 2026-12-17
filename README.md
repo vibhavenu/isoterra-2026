@@ -4,9 +4,9 @@
 
 | Engine | What it does |
 |---|---|
-| National screening | India-wide summer heat (MODIS day/night, Landsat 30 m), land cover, vegetation, population, live from Earth Engine |
-| 01 Explain | 30 m digital twin of any 1.9 km block: heat drivers per cell, day–night metrics (`thermo/heat.py`: accumulation, night retention, overnight recovery, night exposure), plain-language explanations (why vulnerable / what drives it / why this action), data-confidence labels, and **historical validation** (`thermo/validate.py`: blocks built up or greened 2016–18 → 2023–25 vs unchanged controls, difference-in-differences) |
-| 02 Cool | Siting engine (`thermo/siting.py`): 8 interventions (street trees, tree clusters, Miyawaki forests, cool roofs, green roofs, cool pavement, permeable paving, shade structures), each with physical suitability rules → where it fits and how much per 30 m block. Budget optimiser outputs sited, quantified work orders (CSV/GeoJSON), benchmarked against hottest-first, random, cool-roofs-only and trees-only. Two modes: fixed budget → max cooling, fixed target → min cost. Lifecycle costing (lifespan, maintenance, water, years to maturity) |
+| National screening | India-wide summer heat (MODIS day and night, 1 km) and population (WorldPop, 100 m), live from Earth Engine |
+| 01 Explain | 30 m digital twin of any 1.9 km block: heat drivers per cell, day–night metrics (`thermo/heat.py`: accumulation, night retention, overnight recovery, night exposure), plain-language explanations (why vulnerable / what drives it / why this action), data-confidence labels. **Historical validation** (`thermo/validate.py`: blocks built up or greened 2016–18 → 2023–25 vs unchanged controls, difference-in-differences) is quoted in the guided demo and the Prevent report |
+| 02 Cool | Siting engine (`thermo/siting.py`): 8 interventions (street trees, tree clusters, Miyawaki forests, cool roofs, green roofs, cool pavement, permeable paving, shade structures), each with physical suitability rules → where it fits and how much per 30 m block. Budget optimiser outputs sited, quantified work orders (CSV/GeoJSON), benchmarked against hottest-first, random, cool-roofs-only and trees-only. The app plans the most cooling for a fixed budget; the API also supports a fixed cooling target at minimum cost. Lifecycle costing (lifespan, maintenance, water, years to maturity) |
 | 03 Prevent | `thermo/accounting.py`: before/after simulation with building-use operational heat profiles, day and night thermal liability, Heat Impact Radius (100/250/500 m), species-aware cooling debt, alternative designs at equal floor area, Thermal Impact Budget search over design levers, heat-neutrality check with residual burden, Urban Thermal Impact Statement |
 
 ## Unit costs (`thermo/siting.py` CATALOG)
@@ -24,12 +24,12 @@ Government rates are used where one is published. A user can enter a lower local
 | Cool pavement | 400 / m² | Market | No govt rate; cool-roof rate + traffic-grade coat |
 | Shade structure | 4,500 / m² | Market | No govt rate; tensile bus-stop shades ₹3,800–5,200/m² |
 
-The plan result reports people cooled (by at least 0.2 °C), their average cooling, cost per person, and the gain over the best simple plan (hottest-first, roofs-only, trees-only or random). Cooling is ground surface temperature, with trees at maturity (about 15 years).
+Schools, hospitals and clinics get priority: residents in their blocks count three times, plus 50 people for pupils and patients. The plan result reports people cooled (by at least 0.2 °C), their average cooling, cost per person, and the gain over the best simple plan (hottest-first, roofs-only, trees-only or random). Cooling is ground surface temperature, with trees at maturity (about 15 years).
 
 ## 3D site-planning view
 
 The **3D** button on the map (after opening an area) switches to a tilted MapLibre view. It shows Google Open Buildings v3 footprints extruded to the 2023 satellite-derived heights from Open Buildings 2.5D Temporal (`thermo/buildings.py`, cached per area). This is not LiDAR: there is no open LiDAR for Indian cities. What it shows depends on the tab:
-- Explain: buildings are coloured by their block's day surface temperature.
+- Explain: the ground between the grey buildings shows the selected heat layer.
 - Cool: planned cool roofs and green roofs are recoloured, and trees, shade sails and treated pavement are drawn in place.
 - Prevent: the proposed block is drawn at its footprint and height, with a Proposal / Redesign toggle, the trees kept, and the 100/250/500 m zones.
 
@@ -48,7 +48,7 @@ This is a 4 m, 3D map of heat trapped between buildings in one 600 m neighbourho
 - model error on unseen blocks against a naive guess;
 - past real-world change (the table above);
 - physics directions: trees and bright roofs cool; paving, and trees replaced by buildings, heat;
-- the cooling planner: beats simple strategies, more budget gives more cooling, nothing on water, at most 2 interventions per block;
+- the cooling planner: never cools less than simple strategies (hottest-first, random, roofs-only, trees-only), more budget gives more cooling, nothing on water, at most 2 interventions per block;
 - the new-building check: a bigger building adds more heat, and the fix always helps.
 
 ## Run

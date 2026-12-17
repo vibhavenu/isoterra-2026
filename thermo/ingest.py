@@ -241,7 +241,7 @@ def apply_sites(df, els, s, w, dlat, dlon):
     df["site"] = ""
     for el in els:
         la, lo = (el["lat"], el["lon"]) if "lat" in el else (el["center"]["lat"], el["center"]["lon"])
-        r, c = int((la - s) / dlat), int((lo - w) / dlon)
+        r, c = int(np.floor((la - s) / dlat)), int(np.floor((lo - w) / dlon))
         if 0 <= r < N and 0 <= c < N:
             df.loc[r * N + c, "site"] = SITE_LABEL.get(el["tags"].get("amenity"), "Clinic")
     return df

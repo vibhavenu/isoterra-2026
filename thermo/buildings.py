@@ -34,7 +34,7 @@ def fetch(area_dir, max_n=25000, bounds=None):
         if g["type"] != "Polygon": continue
         ring = np.asarray(g["coordinates"][0])
         lo, la = ring[:, 0].mean(), ring[:, 1].mean()
-        r, c = int((la - s) / dlat), int((lo - w) / dlon)
+        r, c = int(np.floor((la - s) / dlat)), int(np.floor((lo - w) / dlon))
         if not (0 <= r < N and 0 <= c < N): continue
         h = f["properties"].get("h")
         h = float(h) if h is not None and np.isfinite(h) else 4.0

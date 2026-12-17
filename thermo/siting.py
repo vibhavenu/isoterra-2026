@@ -134,12 +134,15 @@ def reach(cells):
     return np.where(binary_dilation(m.reshape(N, N), np.ones((5, 5), bool)).ravel())[0]
 
 
+SITE_PEOPLE = 50   # people in a school / hospital / clinic block who are not counted as residents
+
+
 def weights(df, mode="people"):
     site = df.site.values != ""
     if mode == "vulnerable":   # protect schools/hospitals/clinics and their surroundings first
         near = uniform_filter(site.astype(float).reshape(N, N), 7, mode="constant").ravel() > 0
         return df["pop"].values * np.where(near, 5, 0.5) + np.where(site, 1000, 0)
-    return df["pop"].values * np.where(site, 3, 1) + np.where(site, 200, 0)
+    return df["pop"].values * np.where(site, 3, 1) + np.where(site, SITE_PEOPLE, 0)
 
 
 def candidates(model, df, costs, keys, mode):
@@ -157,9 +160,10 @@ def candidates(model, df, costs, keys, mode):
     c = pd.concat(rows, ignore_index=True)
     c = c[(c.benefit > 0) & (c.cost > 0)].copy()
     c["annual"] = [annualised(k, u, co) for k, u, co in zip(c.key, c.units, c.cost)]
-    c["ramp"] = c.key.map(lambda k: ramp(k))
+    c["ramp"] = c.key.map(ramp).astype(float)
+    life = c.key.map(lambda k: CATALOG[k]["life"]).astype(float)
     # rank by 10-yr-average benefit per rupee of capex + 10 yrs of lifecycle running cost
-    c["ratio"] = c.benefit * c.ramp / (c.cost + 10 * (c.annual - c.cost / c.key.map(lambda k: CATALOG[k]["life"])))
+    c["ratio"] = c.benefit * c.ramp / (c.cost + 10 * (c.annual.astype(float) - c.cost / life))
     return c
 
 

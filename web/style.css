@@ -65,7 +65,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 .status .muted{margin-left:auto;font-family:Inter}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:5000;display:flex;align-items:center;justify-content:center}
 .modal .box{width:560px;background:var(--p1);border:1px solid var(--bd);padding:18px 20px;border-radius:3px}.modal h3{margin:2px 0 12px}
-.bar{height:3px;background:#222;overflow:hidden}.bar i{display:block;height:100%;width:30%;background:var(--ac);animation:slide 1.4s infinite}
+.modal .bar{height:3px;background:#222;overflow:hidden}.modal .bar i{display:block;height:100%;width:30%;background:var(--ac);animation:slide 1.4s infinite}
 @keyframes slide{0%{margin-left:-30%}100%{margin-left:100%}}
 pre{background:#0a0d12;border:1px solid var(--bd);padding:10px;height:180px;overflow:auto;font:11px/1.5 var(--mono);color:#9fb0c4;margin:12px 0 0}
 .leaflet-container{font:inherit}.leaflet-control-attribution{background:rgba(11,14,19,.8)!important;color:#667!important;font-size:9.5px}.leaflet-control-attribution a{color:#889!important}
@@ -152,3 +152,32 @@ details.more>*:last-child{margin-bottom:12px}
 #demo .db{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}#demo .db button{padding:6px 12px}
 .icard .cost .rate{display:block;font-size:10px;text-decoration:none;margin-top:2px}.icard .cost .rate.govt{color:#3ddc97}.icard .cost .rate.market{color:#fdb64e}
 .card.warn{border-left:3px solid #fdb64e;color:#f3d9a8;font-size:12px;line-height:1.45;margin:8px 0}
+
+/* v6: polish */
+*{scrollbar-width:thin;scrollbar-color:#2c3544 transparent}
+button,select,input,.list .item,.kpi,.study,.icard,.seg button,.tbl tbody tr{transition:border-color .18s,background-color .18s,color .18s,filter .18s,transform .18s,box-shadow .18s,opacity .18s}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.topbar{box-shadow:0 2px 12px rgba(0,0,0,.35);position:relative;z-index:1100}
+.tabs button:hover:not(:disabled){color:var(--tx);background:rgba(255,255,255,.03)}
+.tab.on{animation:rise .24s ease-out}
+.card,.kpi,.list .item,.icard,.seg button,.primary,.ghost,.search input,select,.study,details.more,.scorecard,.mapctl,.legend,.analyse,.modal .box,#demo{border-radius:6px}
+.list .item:hover,.study:hover{transform:translateX(2px);background:#1b222e}
+.seg button:hover,.icard:hover{border-color:#44506a}
+.seg button.on{background:rgba(255,138,31,.12)}
+.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,138,31,.28)}
+.primary:active:not(:disabled),.ghost:active{transform:translateY(0)}
+.ghost:hover{background:rgba(255,138,31,.1)}
+.mapctl,.legend,.analyse,#demo{box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+#scoreCard,#optOut,#impOut,#cellCard,#demo,.analyse{animation:rise .28s ease-out}
+.dropdown{box-shadow:0 10px 24px rgba(0,0,0,.45);border-radius:6px}
+.sb .bar .o,.drv .b i{transition:width .5s ease}
+.gridfade{animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.analyse{animation:fade .25s ease-out}
+@media (max-width:1100px){.panel{width:350px;min-width:350px}.brand{min-width:0}.brand small{display:none}.search{width:240px}.status .muted{display:none}.tabs button{white-space:nowrap;letter-spacing:0}}
+@media (max-width:760px){main{flex-direction:column-reverse}.panel{width:100%;min-width:0;height:55%;border-right:0;border-top:1px solid var(--bd)}.mapwrap{min-height:45%}#city{max-width:130px}.legend{left:12px;right:auto;min-width:0;max-width:230px;padding:6px 8px}.mapctl{width:200px;max-height:calc(100% - 40px);overflow:auto}.legend .muted{display:none}.search{flex:1;width:auto;min-width:0}.spacer{display:none}}
+@media (max-width:480px){.topbar{gap:8px;padding:0 10px}#city{max-width:100px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* block outlines and plan markers sit above the heat surface, not under it */
+.leaflet-grid-pane>img{z-index:1}.leaflet-grid-pane>canvas{z-index:2}

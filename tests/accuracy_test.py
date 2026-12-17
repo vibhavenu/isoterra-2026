@@ -5,7 +5,7 @@ Checks, for every analysed area:
   1. Heat-model accuracy on unseen 240 m blocks (spatial cross-validation) vs a naive "area average" guess.
   2. Real-world validation: blocks that were built on / greened between 2016-18 and 2023-25.
   3. Physics sanity: more trees / brighter roofs must cool, more buildings and paving must heat.
-  4. Cooling planner: beats simple strategies, more money never buys less cooling, nothing placed on water.
+  4. Cooling planner: never worse than simple strategies, more money never buys less cooling, nothing placed on water.
   5. New-building check: a bigger building adds more heat; the fix always improves the grade.
 Results are printed and saved to tests/accuracy_report.json.
 """

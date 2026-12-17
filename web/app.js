@@ -13,6 +13,7 @@ async function api(p, body, tries = 2) {
   let msg = t; try { const j = JSON.parse(t); msg = typeof j.detail === "string" ? j.detail : "Invalid input"; } catch (e) {}
   throw r.status >= 500 ? "Something went wrong on the server. Please try again." : msg;
 }
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const inr = v => v >= 1e7 ? `₹${(v / 1e7).toFixed(2)} Cr` : `₹${(v / 1e5).toFixed(1)} L`;
 const fmt = (v, d = 1) => Number(v).toLocaleString("en-IN", {maximumFractionDigits: d, minimumFractionDigits: d});
 const HEAT = ["#0b1d51", "#2c5aa0", "#59a5d8", "#f6f6bd", "#fdb64e", "#f0592a", "#b3001b", "#5c0010"];
@@ -100,8 +101,9 @@ function gridCanvas(vals, ramp, lo, hi, maskSmall) {
 function drawGrid(vals, rampKey, opts = {}) {
   const ramp = RAMPS[rampKey]; let lo = opts.lo ?? pct(vals, .02), hi = opts.hi ?? pct(vals, .98);
   const url = gridCanvas(vals, ramp, lo, hi, opts.mask);
-  if (gridImg) map.removeLayer(gridImg);
-  gridImg = L.imageOverlay(url, A.meta.bounds, {pane: "grid", opacity: +$("#gridOp").value}).addTo(map);
+  const old = gridImg;
+  gridImg = L.imageOverlay(url, A.meta.bounds, {pane: "grid", opacity: +$("#gridOp").value, className: "gridfade"}).addTo(map);
+  if (old) setTimeout(() => map.removeLayer(old), 260);
   legend(ramp.name, ramp.pal, lo, hi, ramp.unit);
 }
 $("#gridOp").oninput = e => gridImg && gridImg.setOpacity(+e.target.value);
@@ -117,10 +119,15 @@ function cellBounds(i, k = 0) {
 }
 const ICON = {School: "S", Hospital: "H", Clinic: "C", Anganwadi: "A", "Elderly care": "E"};
 
+let openSeq = 0, cellSeq = 0;
 async function openArea(id) {
+  const seq = ++openSeq; cellSeq++;
   $("#jobModal").classList.add("hidden");
   $("#areaName").textContent = "Loading…";
-  try { A = await api(`/api/area/${id}`); } catch (e) { $("#areaName").textContent = "Could not load this area"; alert(e); return; }
+  let next;
+  try { next = await api(`/api/area/${id}`); } catch (e) { if (seq === openSeq) { $("#areaName").textContent = A ? A.meta.name || A.id : "Could not load this area"; alert(e); } return; }
+  if (seq !== openSeq) return;
+  A = next; OPT = null; lastImpact = null; suitKey = null; map.closePopup();
   const m = A.meta;
   if (gridBox) map.removeLayer(gridBox);
   gridBox = L.rectangle(m.bounds, {color: "#ff8a1f", weight: 1.5, fill: false, dashArray: "4 4", pane: "grid"}).addTo(map);
@@ -152,7 +159,11 @@ $$("#gridLayer button").forEach(b => b.onclick = () => setGrid(b.dataset.l));
 async function diagnose(i) {
   markLayer.clearLayers();
   L.rectangle(cellBounds(i), {color: "#fff", weight: 2, fill: false, pane: "grid"}).addTo(markLayer);
-  const c = await api(`/api/area/${A.id}/cell/${i}`), mx = Math.max(0.5, ...Object.values(c.drivers));
+  const seq = ++cellSeq;
+  let c;
+  try { c = await api(`/api/area/${A.id}/cell/${i}`); } catch (e) { if (seq === cellSeq) { $("#cellCard").className = "card hint"; $("#cellCard").textContent = "Could not diagnose this block. " + e; } return; }
+  if (seq !== cellSeq) return;
+  const mx = Math.max(0.5, ...Object.values(c.drivers));
   $("#cellCard").className = "card";
   $("#cellCard").innerHTML = `<h4>${c.landuse}${c.site ? " · " + c.site : ""}</h4>
     <div class="kpis">${kpi("Day heat", `${fmt(c.day)}°`, `${c.day_anom > 0 ? "+" : ""}${fmt(c.day_anom)} vs area`, c.day_anom > 0 ? "hot" : "good")}
@@ -177,8 +188,18 @@ async function diagnose(i) {
 /* ---------------- cooling siting planner ---------------- */
 let SUIT = null, OPT = null, suitKey = null, optMode = "people", optView = "plan";
 const unitFmt = (u, unit) => unit === "trees" ? `${fmt(u, 0)} trees` : `${fmt(u, 0)} m²`;
-async function loadSuit() {
-  SUIT = await api(`/api/area/${A.id}/suitability`);
+let suitJob = null, suitFor = null;
+function ensureSuit() {
+  if (suitFor !== A.id) {
+    suitFor = A.id; const id = A.id;
+    suitJob = loadSuit(id).catch(e => { if (suitFor === id) suitFor = null; throw e; });
+  }
+  return suitJob;
+}
+async function loadSuit(id) {
+  const got = await api(`/api/area/${id}/suitability`);
+  if (id !== A.id) { if (suitFor === id) suitFor = null; return; }
+  SUIT = got; SUIT._id = id;
   $("#catalog").innerHTML = Object.entries(SUIT.catalog).map(([k, c]) => `<div class="icard" data-k="${k}">
     <input type="checkbox" checked><i class="sw" style="background:${c.color}"></i>
     <div><div class="nm">${c.name}</div>
@@ -191,6 +212,8 @@ async function loadSuit() {
     if (!SUIT.totals[k].cells) { cb.checked = false; el.classList.add("off"); }
     cb.onchange = () => el.classList.toggle("off", !cb.checked);
     el.querySelector(".eye").onclick = () => showSuit(suitKey === k ? null : k);
+    const price = el.querySelector(".cost input"), c = SUIT.catalog[k];
+    price.onchange = () => { if (!(+price.value > 0) || (c.basis === "govt" && +price.value > c.cost)) price.value = c.cost; };
   });
 }
 function showSuit(k) {
@@ -213,16 +236,22 @@ $("#runOpt").onclick = async () => {
   if (!A) return;
   const b = $("#runOpt"); b.disabled = true; b.textContent = "Planning…";
   try {
+    await ensureSuit();
+    const id = A.id;
     const keys = $$(".icard").filter(el => el.querySelector("input[type=checkbox]").checked).map(el => el.dataset.k);
+    if (!keys.length) throw "Select at least one intervention under Options.";
     const costs = Object.fromEntries($$(".icard").map(el => [el.dataset.k, +el.querySelector(".cost input").value]));
-    const r = OPT = await api(`/api/area/${A.id}/optimise`, {budget: +$("#budget").value * 1e5, keys, costs, mode: optMode, target: goal === "target" ? +$("#coolT").value : null});
+    const r = await api(`/api/area/${id}/optimise`, {budget: +$("#budget").value * 1e5, keys, costs, mode: optMode, target: goal === "target" ? +$("#coolT").value : null});
+    if (id !== A.id) throw "";   // another area was opened meanwhile
+    OPT = r;
     const S = Object.fromEntries(r.strategies.map(s => [s.name, s])), best = S["Isoterra optimised"], hf = S["Hottest-first"];
     const buys = r.summary.map(x => `${unitFmt(x.units, x.unit)} of ${x.name.toLowerCase()}`.replace(/^(\d[\d,]*) trees of street trees/, "$1 street trees").replace(/^(\d[\d,]*) trees of tree clusters/, "$1 trees in clusters"));
     const list = buys.length > 1 ? buys.slice(0, -1).join(", ") + " and " + buys.at(-1) : buys[0] || "nothing";
-    $("#optK").innerHTML = `<div class="verdict" style="grid-column:1/-1">At government rates, <b>${inr(best.cost)}</b> buys ${list}.
-      This cools the ground around <b>${fmt(r.people_cooled, 0)} people</b> by <b>${fmt(r.avg_cool, 1)} °C</b> on average${r.people_05 ? ` (${fmt(r.people_05, 0)} of them by more than 0.5 °C)` : ""}${r.sites_cooled ? `, including <b>${r.sites_cooled}</b> schools / hospitals` : ""}.
+    const market = r.summary.filter(x => SUIT.catalog[x.key].basis !== "govt").map(x => x.name.toLowerCase());
+    $("#optK").innerHTML = `<div class="verdict" style="grid-column:1/-1">At government rates${market.length ? ` (market estimate for ${market.join(" and ")})` : ""}, <b>${inr(best.cost)}</b> buys ${list}.
+      This cools the ground around <b>${fmt(r.people_cooled, 0)} people</b> by <b>${fmt(r.avg_cool, 1)} °C</b> on average${r.people_05 ? ` (${fmt(r.people_05, 0)} of them by more than 0.5 °C)` : ""}${r.sites_cooled ? `, including <b>${r.sites_cooled}</b> blocks with a school, hospital or clinic` : ""}.
       ${r.vs_simple > 1.05 ? `That is <b>${fmt(r.vs_simple, 1)}×</b> the cooling of the best simple plan ("${r.simple_name.toLowerCase()}") for the same money.` : ""}
-      <div class="muted small" style="margin-top:6px">Ground surface temperature${r.tree_share > 0.3 ? `, once trees mature (about 15 years); cool roofs work from day one` : ""}. Air temperature drops far less than the surface.${r.rural ? ` <b class="bad">Farmland area: outside the urban model's range, so this cooling is overstated.</b>` : ""}${r.summary.some(x => x.name === "Cool roofs") && r.roof ? ` Cool-roof effect used for this area: ${r.roof.k} °C per +0.1 reflectivity (studies: 0.3–1.0).` : ""}</div></div>` +
+      <div class="muted small" style="margin-top:6px">Ground surface temperature${r.tree_share > 0.3 ? `, once trees mature (about 15 years)${r.summary.some(x => x.key === "cool_roofs") ? "; cool roofs work from day one" : ""}` : ""}. Air temperature drops far less than the surface.${r.rural ? ` <b class="bad">Farmland area: outside the urban model's range, so this cooling is overstated.</b>` : ""}${r.summary.some(x => x.name === "Cool roofs") && r.roof ? ` Cool-roof effect used for this area: ${r.roof.k} °C per +0.1 reflectivity (studies: 0.3–1.0).` : ""}</div></div>` +
       kpi(r.target ? "Cost" : "Spent", inr(best.cost), `${r.picks.length} work orders`) +
       kpi("People cooled", fmt(r.people_cooled, 0), `${fmt(r.area_ha, 0)} ha of ground`, "good") +
       kpi("Cost per person", r.cost_per_person ? `₹${fmt(r.cost_per_person, 0)}` : "—", "one-off, lasts 10–40 yrs") +
@@ -238,7 +267,7 @@ $("#runOpt").onclick = async () => {
     $$("#siteTbl tbody tr").forEach(tr => tr.onclick = () => { const i = +tr.dataset.i; map.flyTo(L.latLngBounds(cellBounds(i)).getCenter(), 18); blockOptions(i); });
     suitKey = null; $$(".icard .eye").forEach(e => e.classList.remove("on"));
     $("#optOut").classList.remove("hidden"); renderPlanMap();
-  } catch (e) { alert("Optimisation failed: " + e); }
+  } catch (e) { if (e) alert("Could not make the plan: " + e); }
   b.disabled = false; b.textContent = "Make cooling plan";
 };
 function renderPlanMap() {
@@ -259,7 +288,11 @@ function renderPlanMap() {
   $("#legend").innerHTML = `<div class="t">Sited interventions</div><div class="planleg">${used.map(k => `<span><i style="background:${C[k].color}"></i>${C[k].name}</span>`).join("")}</div>`;
 }
 async function blockOptions(i) {
-  const [c, o] = await Promise.all([api(`/api/area/${A.id}/cell/${i}`), api(`/api/area/${A.id}/cell/${i}/options`)]);
+  const id = A.id;
+  let c, o;
+  try { await ensureSuit(); [c, o] = await Promise.all([api(`/api/area/${id}/cell/${i}`), api(`/api/area/${id}/cell/${i}/options`)]); }
+  catch (e) { console.warn(e); return; }
+  if (id !== A.id) return;
   const C = SUIT.catalog, picked = (OPT?.picks || []).filter(p => p.i === i);
   L.popup({maxWidth: 360}).setLatLng(L.latLngBounds(cellBounds(i)).getCenter()).setContent(`
     <b>${c.landuse}${c.site ? " · " + c.site : ""}</b> · ${fmt(c.day)}°C day · ${fmt(c.pop, 0)} residents
@@ -271,7 +304,7 @@ function download(name, text, type) { const a = document.createElement("a"); a.h
 $("#expCsv").onclick = () => {
   const C = SUIT.catalog, rows = [["rank", "intervention", "quantity", "unit", "cost_inr", "lat", "lon", "block_landuse", "sensitive_site", "modelled_day_cooling_C"]];
   OPT.picks.forEach((p, k) => rows.push([k + 1, C[p.key].name, p.units, C[p.key].unit, p.cost, p.lat.toFixed(6), p.lon.toFixed(6), p.landuse, p.site, p.dT]));
-  download(`isoterra_work_orders_${A.id}.csv`, rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n"), "text/csv");
+  download(`isoterra_work_orders_${A.id}.csv`, "﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n"), "text/csv");
 };
 $("#expGeo").onclick = () => {
   const C = SUIT.catalog;
@@ -320,13 +353,13 @@ function renderBA() {
   RAMPS.warm.name = {dday: "Added heat · day", dnight: "Added heat · night", best: "Added heat · least-cost design (day)"}[baView];
   drawGrid(v, "warm", {lo: 0, hi, mask: true});
 }
-const describe = s => {
+const describe = (s, base) => {   // what changed compared with the proposal that was checked
   const out = [];
   if (s.retain) out.push(`retain ${Math.round(s.retain * 100)}% of the mature trees marked for removal`);
-  if (s.roof !== $("#roof").value) out.push(`${s.roof.toLowerCase()} roof`);
-  if (s.parking !== $("#parking").value) out.push(`${s.parking.toLowerCase()} parking`);
+  if (s.roof !== base.roof) out.push(`${s.roof.toLowerCase()} roof`);
+  if (s.parking !== base.parking) out.push(`${s.parking.toLowerCase()} parking`);
   if (s.ops_eff < 1) out.push(`${Math.round((1 - s.ops_eff) * 100)}% less operational waste heat (efficient HVAC, heat recovery)`);
-  if (s.cover < +$("#cover").value - 1e-6) out.push(`compact footprint ${Math.round(s.cover * 100)}% with ${s.floors} floors (same floor area)`);
+  if (s.cover < base.cover - 1e-6) out.push(`compact footprint ${Math.round(s.cover * 100)}% with ${s.floors} floors (same floor area)`);
   return out;
 };
 $("#runImp").onclick = async () => {
@@ -336,19 +369,20 @@ $("#runImp").onclick = async () => {
     const tu = $("#treesUser").value, bud = $("#devBudget").value;
     const body = {center: plotCenter, size: +$("#size").value, kind: $("#kind").value, cover: +$("#cover").value, floors: +$("#floors").value,
       roof: $("#roof").value, parking: $("#parking").value, paved_open: +$("#paved").value, species: $("#species").value,
-      survival: +$("#surv").value, ops_eff: +$("#eff").value, target: +$("#target").value};
-    if (tu !== "") { body.trees_user = +tu; body.trees_removed = +tu * +$("#tree").value; }
+      survival: +$("#surv").value, ops_eff: +$("#eff").value, target: +$("#target").value, trees_cut: +$("#tree").value};
+    if (tu !== "") body.trees_user = +tu;
     if (bud !== "") body.budget = +bud * 1e5;
-    const r = lastImpact = await api(`/api/area/${A.id}/impact`, body);
-    if (tu === "") body.trees_removed = r.trees_on_plot * +$("#tree").value;
+    const id = A.id, r = await api(`/api/area/${id}/impact`, body);
+    if (id !== A.id) throw "";
+    lastImpact = r;
     const o = r.alternatives[0], best = r.alternatives[r.alternatives.length - 1];
-    const red = 1 - best.total / Math.max(o.total, 1e-9), steps = describe(best.spec);
+    const red = 1 - best.total / Math.max(o.total, 1e-9), steps = describe(best.spec, o.spec);
     $("#scoreCard").innerHTML = scoreCard(r, o, best, red, steps);
     $("#impOut").classList.remove("hidden"); lastImpact.body = body; renderBA();
     $("#scoreCard").scrollIntoView({behavior: "smooth", block: "start"});
     if (window.view3d?.isOn()) view3d.map().flyTo({center: [L.latLngBounds(cellBounds(plotCenter)).getCenter().lng, L.latLngBounds(cellBounds(plotCenter)).getCenter().lat], zoom: 17.2, pitch: 58, duration: 1200});
-  } catch (e) { alert("Impact assessment failed: " + e); }
-  b.disabled = false; b.textContent = "Check this building";
+  } catch (e) { if (e) alert("Impact assessment failed: " + e); }
+  b.disabled = plotCenter == null; b.textContent = plotCenter == null ? "Place a plot on the map" : "Check this building";
 };
 $("#report").onclick = () => {
   const r = lastImpact; if (!r) return;
@@ -358,7 +392,7 @@ $("#report").onclick = () => {
 <style>body{font:14px/1.55 Inter,Arial;max-width:860px;margin:40px auto;color:#111;padding:0 20px}h1{border-bottom:3px solid #ff8a1f;padding-bottom:8px}h2{margin-top:28px}
 table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #ddd;padding:6px 10px;text-align:left}th{background:#f5f5f5}.n{font-size:12px;color:#555}
 .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px;background:#eef}.best{background:#fff6ea}</style></head><body>
-<h1>Urban Thermal Impact Statement</h1><p>Isoterra · ${r.area_name} · generated ${new Date().toLocaleDateString("en-IN")}</p>
+<h1>Urban Thermal Impact Statement</h1><p>Isoterra · ${esc(r.area_name)} · generated ${new Date().toLocaleDateString("en-IN")}</p>
 <h2>Thermal Impact Score</h2><table><tr><th></th><th>Original proposal</th><th>${best.label}</th></tr>
 <tr><td><b>Grade</b></td><td><b>${o.scores.grade}</b> · ${o.scores.overall}/100 · ${o.scores.verdict}</td><td><b>${best.scores.grade}</b> · ${best.scores.overall}/100 · ${best.scores.verdict}</td></tr>
 ${Object.keys(o.scores.sub).map(k => `<tr><td>${k}</td><td>${o.scores.sub[k]}</td><td>${best.scores.sub[k]}</td></tr>`).join("")}</table>
@@ -381,9 +415,9 @@ ${r.zones.map(z => `<tr><td>${z.zone}</td><td>${fmt(z.pop, 0)}</td><td>${fmt(z.w
 <h2>5. Alternative designs (same floor area)</h2><table><tr><th>Design</th><th>Trees kept</th><th>Day</th><th>Night</th><th>Cooling debt</th><th>Extra capex</th></tr>
 ${r.alternatives.map((a, k) => `<tr class="${k === r.alternatives.length - 1 ? "best" : ""}"><td>${a.label}</td><td>${fmt(a.trees_kept, 0)}</td><td>${fmt(a.day, 0)}</td><td>${fmt(a.night, 0)}</td><td>${fmt(a.debt, 0)}</td><td>${a.cost ? inr(a.cost) : "—"}</td></tr>`).join("")}</table>
 <h2>6. Heat neutrality target and recommended design changes</h2>
-<p>Target: cut added heat burden by ${Math.round(r.target * 100)}%${q.budget ? ` within ${inr(q.budget)}` : ""}. Result: <b>${best.feasible ? "met" : "not met"}</b>, ${Math.round((1 - best.total / Math.max(o.total, 1e-9)) * 100)}% removed for ${inr(best.cost)} (${fmt(best.cost / r.build_cost * 100, 2)}% of indicative build cost).</p>
-<ul>${describe(best.spec).map(s => `<li>${s}</li>`).join("")}</ul>
-${best.feasible ? "" : `<p><b>Residual burden: ${fmt(best.total, 0)} person-°C.</b> Neutrality is not claimed; compensating cooling in the affected zones is required.</p>`}
+${o.total < 1 ? `<p>Almost nobody lives within 500 m of this plot, so the added heat burden on neighbours is negligible (${fmt(o.total, 1)} person-°C). No redesign is needed to protect neighbours.</p>` : `<p>Target: cut added heat burden by ${Math.round(r.target * 100)}%${q.budget ? ` within ${inr(q.budget)}` : ""}. Result: <b>${best.feasible ? "met" : "not met"}</b>, ${Math.round((1 - best.total / Math.max(o.total, 1e-9)) * 100)}% removed for ${inr(best.cost)} (${fmt(best.cost / r.build_cost * 100, 2)}% of indicative build cost).</p>
+<ul>${describe(best.spec, o.spec).map(s => `<li>${s}</li>`).join("")}</ul>`}
+${best.feasible || o.total < 1 ? "" : `<p><b>Residual burden: ${fmt(best.total, 0)} person-°C.</b> Neutrality is not claimed; compensating cooling in the affected zones is required.</p>`}
 <h2>7. Confidence, limitations and further assessment</h2><p class="n">Heat model error ±${r.model_mae} °C (spatial block cross-validation).
 ${v && v.status === "ok" ? `Historical validation (2016–18 vs 2023–25, ${v.developed} developed and ${v.greened} greened blocks, difference-in-differences against ${v.controls} unchanged control blocks): predicted the direction of change ${Math.round(v.sign_agree * 100)}% of the time, r = ${v.r}, MAE ${v.mae} °C vs ${v.mae_null} °C for a no-change baseline.` : "Historical validation not yet run for this area."}
 Surface temperature, not air temperature or UTCI. Operational heat from parametric profiles, not metered data. Costs indicative. Required next: site tree survey, wind and shadow studies, local cost quotations. Thermal liability and heat neutrality are proposed planning metrics, not legal liabilities or certifications.</p></body></html>`;
@@ -403,7 +437,10 @@ function scoreCard(r, o, best, red, steps) {
   const warn = r.green_share > 0.5 ? `<div class="warnbox">⚠ ${Math.round(r.green_share * 100)}% of this plot is existing green space or water.
     Building here destroys a working cooling asset: the strongest mitigation is <b>choosing another site</b>.</div>` : "";
   const cost = `<b>${inr(best.cost)}</b> of design changes (${fmt(best.cost / r.build_cost * 100, 1)}% of build cost)`;
-  const verdict = best.feasible
+  const verdict = o.total < 1
+    ? `Almost nobody lives within 500 m of this plot, so this building adds little or no heat to anyone's home.
+       The grade comes from the plot itself heating up (+${fmt(a.peak_day, 1)}° at its hottest by day).`
+    : best.feasible
     ? `${cost} cut the added heat by <b>${Math.round(red * 100)}%</b>, meeting your ${Math.round(r.target * 100)}% target. Grade <b>${a.grade} → ${b.grade}</b>.`
     : `The best redesign, ${cost}, cuts the added heat by <b>${Math.round(red * 100)}%</b> and lifts the grade <b>${a.grade} → ${b.grade}</b>.
        That is short of your ${Math.round(r.target * 100)}% target: plant trees nearby as well, or lower the target under "More design options".`;
@@ -432,8 +469,8 @@ function chart(id, type, labels, datasets, opts = {}) {
 function showTab(t) { $$(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); $$(".tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + t));
   if (!A) return;
   if (t === "explore") { markLayer.clearLayers(); setGrid(gridKey); }
-  if (t === "build") { markLayer.clearLayers(); drawGrid(A.layers.lst_day, "lst_day"); if (plotCenter != null) placePlot(plotCenter); }
-  if (t === "cool") { markLayer.clearLayers(); if (!SUIT || SUIT._id !== A.id) { OPT = null; $("#optOut").classList.add("hidden"); loadSuit().then(() => SUIT._id = A.id); } OPT ? renderPlanMap() : drawGrid(A.layers.risk, "risk"); }
+  if (t === "build") { markLayer.clearLayers(); drawGrid(A.layers.lst_day, "lst_day"); if (plotCenter != null) placePlot(plotCenter); if (lastImpact && !$("#impOut").classList.contains("hidden")) renderBA(); }
+  if (t === "cool") { markLayer.clearLayers(); if (!SUIT || SUIT._id !== A.id) { $("#optOut").classList.add("hidden"); ensureSuit().catch(e => alert("Could not load the interventions: " + e)); } OPT ? renderPlanMap() : drawGrid(A.layers.risk, "risk"); }
 }
 $$(".tabs button").forEach(b => b.onclick = () => !b.disabled && showTab(b.dataset.tab));
 $$(".tabs button").forEach(b => b.disabled = b.dataset.tab !== "overview");
@@ -457,15 +494,21 @@ function showPin(ll, name = "") {
 }
 function hidePin() { if (pin) map.removeLayer(pin); pin = null; $("#analyseBox").classList.add("hidden"); }
 $("#analyseBtn").onclick = async () => {
-  const ll = pin.getLatLng(), name = pin.name || await revName(ll);
-  const {job} = await api("/api/analyse", {lat: ll.lat, lon: ll.lng, name});
-  $("#jobModal").classList.remove("hidden"); $("#jobLog").textContent = "";
+  const btn = $("#analyseBtn"); if (btn.disabled || !pin) return;
+  btn.disabled = true;
+  const fail = msg => { $("#jobStage").textContent = "Failed: " + msg; btn.disabled = false; setTimeout(() => $("#jobModal").classList.add("hidden"), 4000); };
+  $("#jobModal").classList.remove("hidden"); $("#jobStage").textContent = "Starting…"; $("#jobLog").textContent = "";
+  let job;
+  try { const ll = pin.getLatLng(), name = pin.name || await revName(ll); ({job} = await api("/api/analyse", {lat: ll.lat, lon: ll.lng, name})); }
+  catch (e) { return fail(e); }
   const poll = async () => {
-    const j = await api(`/api/jobs/${job}`);
+    let j;
+    try { j = await api(`/api/jobs/${job}`); } catch (e) { return fail(e); }
+    if (!j.status) return fail("the server restarted. Please run it again.");
     $("#jobStage").textContent = `${j.stage} · ${j.elapsed}s`; $("#jobLog").textContent = (j.log || []).join("\n");
     $("#jobLog").scrollTop = 1e9;
-    if (j.status === "done") return openArea(j.area);
-    if (j.status === "error") { $("#jobStage").textContent = "Failed: " + j.stage; setTimeout(() => $("#jobModal").classList.add("hidden"), 4000); return; }
+    if (j.status === "done") { btn.disabled = false; return openArea(j.area); }
+    if (j.status === "error") return fail(j.stage);
     setTimeout(poll, 1500);
   };
   poll();
@@ -480,22 +523,29 @@ async function revName(ll) {
 let qT;
 $("#q").oninput = () => { clearTimeout(qT); qT = setTimeout(async () => {
   const q = $("#q").value.trim(), box = $("#qres"); if (q.length < 3) { box.style.display = "none"; return; }
-  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=6&q=${encodeURIComponent(q)}`).then(r => r.json());
-  box.innerHTML = r.map(x => `<div data-lat="${x.lat}" data-lon="${x.lon}">${x.display_name}</div>`).join(""); box.style.display = r.length ? "block" : "none";
+  let r;
+  try { r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=6&q=${encodeURIComponent(q)}`).then(r => r.json()); }
+  catch { r = null; }
+  if (q !== $("#q").value.trim()) return;
+  if (!r?.length) { box.innerHTML = `<div class="muted">${r ? "No places found" : "Search is unavailable right now"}</div>`; box.style.display = "block"; return; }
+  box.innerHTML = r.map(x => `<div data-lat="${x.lat}" data-lon="${x.lon}">${esc(x.display_name)}</div>`).join(""); box.style.display = r.length ? "block" : "none";
   $$("#qres div").forEach(d => d.onclick = () => { box.style.display = "none"; const ll = L.latLng(+d.dataset.lat, +d.dataset.lon);
     map.flyTo(ll, 14); showPin(ll, d.textContent.split(",").slice(0, 2).join(" ·")); });
 }, 350); };
+document.addEventListener("click", e => { if (!e.target.closest(".search")) $("#qres").style.display = "none"; });
 $("#city").onchange = () => { const id = $("#city").value; $("#city").value = ""; if (id) openArea(id); };
 
 async function refreshAreas() {
-  const as = await api("/api/areas");
-  $("#areaList").innerHTML = as.map(a => `<div class="item" data-id="${a.id}"><span>${a.name || a.id}</span><small>${a.lat.toFixed(3)}, ${a.lon.toFixed(3)}</small></div>`).join("") || '<div class="muted">None yet. Search a place above.</div>';
+  let as;
+  try { as = await api("/api/areas"); } catch (e) { $("#areaList").innerHTML = `<div class="muted">${e}</div>`; return; }
+  $("#areaList").innerHTML = as.map(a => `<div class="item" data-id="${a.id}"><span>${esc(a.name || a.id)}</span><small>${a.lat.toFixed(3)}, ${a.lon.toFixed(3)}</small></div>`).join("") || '<div class="muted">None yet. Search a place above.</div>';
   $$("#areaList .item").forEach(d => d.onclick = () => openArea(d.dataset.id));
   $("#city").innerHTML = '<option value="">Jump to analysed area…</option>' +
-    [...as].sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id)).map(a => `<option value="${a.id}">${a.name || a.id}</option>`).join("");
+    [...as].sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id)).map(a => `<option value="${a.id}">${esc(a.name || a.id)}</option>`).join("");
 }
 $("#layerCtl").insertAdjacentHTML("afterbegin", '<button id="lcT" title="Collapse" style="float:right;background:none;border:0;color:#7c8797;cursor:pointer;margin-top:8px">▾</button>');
 $("#lcT").onclick = () => { const c = $("#layerCtl").classList.toggle("min"); $("#lcT").textContent = c ? "▸" : "▾"; };
+if (matchMedia("(max-width:760px)").matches) $("#lcT").click();   // small screens: the layer box would cover the map and legend
 loadLayers(); refreshAreas();
 
 // ---------- Guided demo for judges: Explain -> Cool -> Prevent on real data ----------
@@ -515,7 +565,7 @@ const DEMO = [
   {t: "2 · Hot nights", run: async () => setGrid("lst_night"),
    txt: () => `Nights matter most for health, because the body cannot recover. <b>${fmt(A.stats.slow_recovery, 0)} residents</b> live in blocks that stay hot after sunset. Daytime-only maps miss them.`},
   {t: "3 · Who is at risk", run: async () => setGrid("risk"),
-   txt: () => `Risk = heat × people living there, with schools, hospitals and clinics counted three times. This tells the city where to act first.`},
+   txt: () => `Risk combines how much hotter a block is than average with how many people live there. Blocks with schools, hospitals or clinics count double. This tells the city where to act first.`},
   {t: "4 · Why it is hot", run: async () => { const i = A.priority[0].i; map.flyTo(L.latLngBounds(cellBounds(i)).getCenter(), 17); await diagnose(i); },
    txt: () => `The top-priority block, explained. The model splits its heat into causes (paving, missing trees, dark roofs, building mass), so the fix targets the cause.`},
   {t: "5 · Cool it on a budget", run: async () => { showTab("cool"); await waitFor(() => SUIT && SUIT._id === A.id && $$(".icard").length);
@@ -539,7 +589,7 @@ async function demoGo(k) {
   $("#demoX").innerHTML = "<span class='muted'>Working…</span>"; $("#demoNext").disabled = $("#demoPrev").disabled = true;
   try { await s.run(); } catch (e) { console.warn("demo step", e); }
   if (demoK !== k) return;
-  $("#demoX").innerHTML = s.txt();
+  try { $("#demoX").innerHTML = s.txt(); } catch (e) { $("#demoX").innerHTML = "This step could not load. Check the server, then press Back and Next."; }
   $("#demoPrev").disabled = k === 0; $("#demoNext").disabled = false;
   $("#demoNext").textContent = k === DEMO.length - 1 ? "Finish" : "Next ›";
 }

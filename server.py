@@ -24,6 +24,7 @@ async def no_stale_pages(request, call_next):
         resp.headers["Cache-Control"] = "no-cache"
     return resp
 CACHE, JOBS, LOCK = {}, {}, threading.Lock()
+AREA_LOCKS = {}
 r2 = lambda a, d=2: np.round(np.asarray(a, float), d).tolist()
 
 
@@ -81,10 +82,13 @@ def area(aid):
     if not re.fullmatch(r"[a-z0-9_]+", aid) or not (AREAS / aid / "grid.csv").exists():
         raise HTTPException(404, "unknown area")
     with LOCK:
-        if aid not in CACHE:
+        lock = AREA_LOCKS.setdefault(aid, threading.Lock())
+    with lock:
+        entry = CACHE.get(aid)
+        if entry is None:
             df = data.load(AREAS / aid)
-            CACHE[aid] = (df, M.HeatModel.cached(df, AREAS / aid / "model.pkl"), json.loads((AREAS / aid / "meta.json").read_text()))
-    return CACHE[aid]
+            entry = CACHE[aid] = (df, M.HeatModel.cached(df, AREAS / aid / "model.pkl"), json.loads((AREAS / aid / "meta.json").read_text()))
+    return entry
 
 
 @app.get("/api/areas")
@@ -110,7 +114,7 @@ def _run(jid, req):
         if not (6 <= req.lat <= 37.5 and 68 <= req.lon <= 97.5):
             raise ValueError("Location is outside India")
         aid = f"a_{req.lat:.3f}_{req.lon:.3f}".replace(".", "p").replace("-", "m")
-        if not (AREAS / aid / "grid.csv").exists():
+        if not ((AREAS / aid / "grid.csv").exists() and (AREAS / aid / "meta.json").exists()):   # rebuild a half-written area
             j["stage"] = "Fetching satellite, building and population layers"
             meta = ingest.build(req.lat, req.lon, AREAS / aid, log=log)
             meta["name"] = req.name or f"{req.lat:.3f}°N, {req.lon:.3f}°E"
@@ -355,9 +359,15 @@ def _realism(df, res, best, summary):
 def optimise(aid: str, q: Opt):
     df, hm, _ = area(aid)
     # unit costs: a user may enter a lower local quote, but never above the government rate for govt-rated items
-    uc = {k: float(v) for k, v in q.costs.items() if k in SI.CATALOG and float(v) > 0}
+    def price(v):
+        try: return float(v)
+        except (TypeError, ValueError): return 0.0       # not a number: use the default rate
+    uc = {k: price(v) for k, v in q.costs.items() if k in SI.CATALOG and price(v) > 0}
     uc = {k: (min(v, SI.CATALOG[k]["cost"]) if SI.CATALOG[k]["basis"] == "govt" else v) for k, v in uc.items()}
     args = (uc, q.keys, q.mode if q.mode in ("people", "vulnerable") else "people")
+    cap = SI.capacity(df)
+    if q.keys and not any((cap[k] > 0).any() for k in q.keys if k in cap):
+        raise HTTPException(400, "None of the selected interventions fit anywhere in this area.")
     tgt = None
     if q.target:
         res, costs, tgt = SI.optimise_target(hm, df, min(max(q.target, 0.02), 0.95), *args)
@@ -365,6 +375,8 @@ def optimise(aid: str, q: Opt):
         res, costs = SI.optimise(hm, df, q.budget, *args)
     best = res["Isoterra optimised"]
     p = best["picks"]
+    if not len(p) and q.budget >= 1e6:
+        raise HTTPException(400, "The selected interventions would not cool anything in this area. Select more under Options.")
     tot_b = max(float(p.benefit.sum()), 1e-9)
     picks = [{"i": int(r.cell), "key": r.key, "units": int(r.units), "cost": round(float(r.cost)),
               "dT": round(float(best["dday"][int(r.cell)]), 2), "benefit": round(float(r.benefit), 1),
@@ -397,7 +409,8 @@ class Impact(BaseModel):
     roof: str = "Dark (tar/metal)"
     parking: str = "Asphalt / concrete"
     paved_open: float = 0.8
-    trees_removed: float | None = None   # None = 75 % of the trees estimated on the plot
+    trees_cut: float | None = None       # share of the plot's trees the design cuts (0-1); default 0.75
+    trees_removed: float | None = None   # or an exact number of trees
     trees_user: float | None = None      # user-provided tree inventory
     saplings: float | None = None
     species: str = "Medium (Neem, Pongamia)"
@@ -425,6 +438,7 @@ def impact(aid: str, q: Impact):
                 parking=q.parking, paved_open=min(max(q.paved_open, 0), 1), species=q.species,
                 survival=min(max(q.survival, 0.1), 1), ops_eff=min(max(q.ops_eff, 0.4), 1))
     if q.trees_user is not None: spec.update(trees_on_plot=max(q.trees_user, 0), trees_user=True)
+    if q.trees_cut is not None: spec["trees_cut"] = min(max(q.trees_cut, 0), 1)
     if q.trees_removed is not None: spec["trees_removed"] = max(q.trees_removed, 0)
     if q.saplings is not None: spec["saplings"] = max(q.saplings, 0)
     r = AC.run(hm, df, q.center, max(1, min(q.size, 4)), spec, min(max(q.target, 0.1), 1.0), q.budget)

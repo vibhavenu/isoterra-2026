@@ -26,8 +26,8 @@ ROOFS = {"Dark (tar/metal)": 0.10, "Standard concrete": 0.18, "Cool / reflective
 PARKING = {"Asphalt / concrete": (1.0, 0.0), "Permeable pavers": (0.4, 0.0), "Shaded permeable": (0.4, 0.3)}  # (sealing, shade)
 SPECIES = {"Fast (Rain tree, Gulmohar)": 12, "Medium (Neem, Pongamia)": 18, "Slow (Banyan, Peepal)": 25}  # years to maturity
 ZONES = [(0, 100, 1.0), (100, 250, 0.6), (250, 500, 0.3)]   # assessment zones and planning weights (to calibrate)
-LEVER_COST = {"retain_tree": 4500, "roof_std_m2": 150, "roof_cool_m2": 450, "permeable_m2": 1400,
-              "shade_m2": 2500, "efficient_ops_m2_floor": 120, "sapling": 6000}
+LEVER_COST = {"retain_tree": 4500, "roof_std_m2": 150, "roof_cool_m2": 300, "permeable_m2": 1400,
+              "shade_m2": 2500, "efficient_ops_m2_floor": 120, "sapling": 5100}
 BUILD_COST_M2 = 30000   # ₹ per m² floor area, indicative construction cost (for context only)
 
 
@@ -65,7 +65,7 @@ def develop(df, cells, s, horizon=1):
     d.loc[cells, "height"] = floors * 3.3
     open_share = 1 - cover
     imp = cover + open_share * s["paved_open"] * seal
-    d.loc[cells, "impervious"] = np.maximum(d.loc[cells, "impervious"].values * keep_share, imp)
+    d.loc[cells, "impervious"] = np.maximum(d.loc[cells, "building_cover"].values, imp)   # the design sets the paving
     d.loc[cells, "albedo"] = ROOFS[s["roof"]] * cover + d.loc[cells, "albedo"].values * (1 - cover)
     d.loc[cells, "shade"] = open_share * s["paved_open"] * shade
     eff = s.get("ops_eff", 1.0)
@@ -153,7 +153,8 @@ def run(model, df, center, size, spec, target=0.65, budget=None, horizon=10):
     dist = _dist(df, cells)
     spec = dict(spec)
     spec.setdefault("trees_on_plot", trees_on(df, cells))
-    spec["trees_removed"] = min(spec.get("trees_removed", spec["trees_on_plot"] * 0.75), spec["trees_on_plot"])
+    cut = spec.pop("trees_cut", 0.75)
+    spec["trees_removed"] = min(spec.get("trees_removed", spec["trees_on_plot"] * cut), spec["trees_on_plot"])
     spec.setdefault("saplings", spec["trees_removed"])
     floor_area = spec["cover"] * spec["floors"] * A * len(cells)
 
